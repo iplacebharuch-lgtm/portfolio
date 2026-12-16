@@ -1,0 +1,2962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>STEPUP — Step Into Your Next Level</title>
+<meta name="description" content="STEPUP — premium footwear engineered for movement. Shop the latest sneakers for men and women." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+        colors: { ink: '#0a0a0a', smoke: '#f4f4f4' }
+      }
+    }
+  }
+</script>
+<style>
+  *{ -webkit-tap-highlight-color: transparent; }
+  html{ scroll-behavior: smooth; }
+  body{ font-family:'Inter',system-ui,sans-serif; -webkit-font-smoothing:antialiased; background:#fff; color:#0a0a0a; }
+  ::selection{ background:#0a0a0a; color:#fff; }
+
+  /* Reveal on scroll */
+  .reveal{ opacity:0; transform:translateY(28px); transition:opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1); }
+  .reveal.is-visible{ opacity:1; transform:none; }
+
+  /* Keyframes */
+  @keyframes marquee{ from{ transform:translateX(0) } to{ transform:translateX(-50%) } }
+  .marquee{ animation: marquee 30s linear infinite; }
+  @keyframes up{ from{ opacity:0; transform:translateY(34px) } to{ opacity:1; transform:none } }
+  .up{ animation: up .95s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes pageIn{ from{ opacity:0; transform:translateY(14px) } to{ opacity:1; transform:none } }
+  .page-in{ animation: pageIn .5s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes pop{ 0%{transform:scale(1)} 45%{transform:scale(1.35)} 100%{transform:scale(1)} }
+  .pop{ animation: pop .45s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes toastIn{ from{opacity:0; transform:translateY(14px) scale(.96)} to{opacity:1; transform:none} }
+  .toast-in{ animation: toastIn .35s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes shimmer{ 100%{ transform:translateX(100%) } }
+  .skeleton{ position:relative; overflow:hidden; background:#ededed; }
+  .skeleton::after{ content:''; position:absolute; inset:0; transform:translateX(-100%);
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); animation: shimmer 1.4s infinite; }
+
+  /* Nav underline */
+  .nav-link{ position:relative; }
+  .nav-link::after{ content:''; position:absolute; left:0; bottom:-5px; height:1px; width:100%;
+    background:currentColor; transform:scaleX(0); transform-origin:right;
+    transition:transform .45s cubic-bezier(.22,1,.36,1); }
+  .nav-link:hover::after, .nav-link.active::after{ transform:scaleX(1); transform-origin:left; }
+
+  /* Scrollbars */
+  .no-scrollbar::-webkit-scrollbar{ display:none; }
+  .no-scrollbar{ -ms-overflow-style:none; scrollbar-width:none; }
+  .dragging{ cursor:grabbing !important; }
+  .dragging *{ pointer-events:none; }
+
+  input[type=range]{ -webkit-appearance:none; height:2px; background:#d4d4d4; border-radius:2px; }
+  input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; height:18px; width:18px; border-radius:50%;
+    background:#0a0a0a; cursor:pointer; border:3px solid #fff; box-shadow:0 1px 6px rgba(0,0,0,.35); }
+  input[type=range]::-moz-range-thumb{ height:14px; width:14px; border-radius:50%; background:#0a0a0a; border:2px solid #fff; cursor:pointer; }
+
+  .link-underline{ position:relative; }
+  .link-underline::after{ content:''; position:absolute; left:0; bottom:-2px; height:1px; width:100%; background:currentColor;
+    transform:scaleX(0); transform-origin:right; transition:transform .4s cubic-bezier(.22,1,.36,1); }
+  .link-underline:hover::after{ transform:scaleX(1); transform-origin:left; }
+
+  /* ══════════ CONTENT EDITOR ══════════ */
+  body.edit-mode [data-edit-key]{
+    outline: 1px dashed rgba(244,63,94,.5);
+    outline-offset: 3px;
+    cursor: text;
+    transition: outline-color .2s, background-color .2s;
+  }
+  body.edit-mode [data-edit-key]:hover{ outline-color:#f43f5e; background:rgba(244,63,94,.07); }
+  body.edit-mode [data-edit-key]:focus{ outline:2px solid #f43f5e; background:rgba(255,255,255,.94); }
+  body.edit-mode [data-edit-key]:empty::before{ content:'Click to type…'; color:#f43f5e; opacity:.7; font-weight:400; }
+  body.edit-mode [data-hide-in-edit]{ display:none !important; }
+  body.edit-mode .img-swap-second{ opacity:0 !important; }
+  body.edit-mode .marquee{ animation-play-state: paused; }
+  .img-edit-label{ pointer-events:none; }
+  .img-edit:hover .img-edit-label{ background:#f43f5e; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel" data-type="module">
+const { useState, useEffect, useRef, useMemo, useCallback, useContext, createContext } = React;
+
+/* ═══════════════════════════════════════════════════════════
+   UTILITIES
+   ═══════════════════════════════════════════════════════════ */
+const U = (id, w = 900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
+const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN');
+const go = (path = '') => { window.location.hash = '#/' + path; };
+const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const FALLBACK = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000"><rect width="800" height="1000" fill="#ececec"/><text x="400" y="510" font-family="Helvetica,Arial" font-size="40" letter-spacing="16" fill="#a3a3a3" text-anchor="middle">STEPUP</text></svg>`
+)}`;
+
+function parseHash() {
+  const h = window.location.hash.replace(/^#\/?/, '');
+  const parts = h.split('/').filter(Boolean);
+  if (parts.length === 0) return { page: 'home' };
+  if (parts[0] === 'product') return { page: 'product', id: Number(parts[1]) };
+  return { page: parts[0] };
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ICONS
+   ═══════════════════════════════════════════════════════════ */
+const Ic = ({ children, className = 'w-5 h-5', sw = 1.6, fill = 'none', ...rest }) => (
+  <svg viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={sw}
+    strokeLinecap="round" strokeLinejoin="round" className={className} {...rest}>{children}</svg>
+);
+const SearchI   = (p) => <Ic {...p}><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></Ic>;
+const UserI     = (p) => <Ic {...p}><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.2 8-6.2S20 17 20 21"/></Ic>;
+const HeartI    = ({ filled, ...p }) => <Ic {...p} fill={filled ? 'currentColor' : 'none'}><path d="M12 20.2S4.5 15.7 4.5 10.6A4.1 4.1 0 0 1 12 8.2a4.1 4.1 0 0 1 7.5 2.4c0 5.1-7.5 9.6-7.5 9.6Z"/></Ic>;
+const BagI      = (p) => <Ic {...p}><path d="M6 8h12l1.2 12H4.8L6 8Z"/><path d="M9.2 8a2.8 2.8 0 0 1 5.6 0"/></Ic>;
+const MenuI     = (p) => <Ic {...p}><path d="M4 7h16M4 12h16M4 17h16"/></Ic>;
+const XI        = (p) => <Ic {...p}><path d="M6 6l12 12M18 6 6 18"/></Ic>;
+const StarI     = ({ filled, ...p }) => <Ic {...p} fill={filled ? 'currentColor' : 'none'} sw={1.2}><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/></Ic>;
+const ChevI     = (p) => <Ic {...p}><path d="m9 6 6 6-6 6"/></Ic>;
+const PlusI     = (p) => <Ic {...p}><path d="M12 5v14M5 12h14"/></Ic>;
+const MinusI    = (p) => <Ic {...p}><path d="M5 12h14"/></Ic>;
+const TrashI    = (p) => <Ic {...p}><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13"/></Ic>;
+const ArrowI    = (p) => <Ic {...p}><path d="M4.5 12h15M13.5 6l6 6-6 6"/></Ic>;
+const CheckI    = (p) => <Ic {...p}><path d="m5 13 4 4L19 7"/></Ic>;
+const FilterI   = (p) => <Ic {...p}><path d="M4 6h16M7 12h10M10 18h4"/></Ic>;
+const PencilI   = (p) => <Ic {...p}><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m14.5 6.5 3 3"/></Ic>;
+const InstaI    = (p) => <Ic {...p}><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r=".9" fill="currentColor" stroke="none"/></Ic>;
+const FbI       = (p) => <Ic {...p}><path d="M14 8.5h3V4.6h-3A4.1 4.1 0 0 0 9.9 8.7v2.6H7v3.9h2.9v6.2h4v-6.2h3l.7-3.9h-3.7V9a.5.5 0 0 1 .1-.4Z"/></Ic>;
+const PinI      = (p) => <Ic {...p}><circle cx="12" cy="12" r="9"/><path d="M9.6 20.4c1-2 1.6-4.1 2-6.1"/><path d="M8.6 11.2c0-2 1.6-3.6 3.7-3.6 2 0 3.3 1.2 3.3 3 0 2-1.1 3.6-2.7 3.6-.8 0-1.4-.6-1.2-1.4"/></Ic>;
+
+/* ═══════════════════════════════════════════════════════════
+   PRODUCT DATA
+   ═══════════════════════════════════════════════════════════ */
+const DETAIL_POOL = [
+  'photo-1600185365483-26d7a4cc7519','photo-1584735175315-9d5df23860e6',
+  'photo-1608231387042-66d1773070a5','photo-1539185441755-769473a23570',
+  'photo-1460353581641-37baddab0fa2','photo-1525966222134-fcfa99b8ae77'
+];
+
+const PRODUCTS = [
+  { id:1, name:'AirFlex Runner', price:2499, mrp:3299, cat:'men', type:'Running', badge:'BESTSELLER',
+    rating:4.8, reviews:214, sizes:[6,7,8,9,10,11],
+    imgs:[U('photo-1542291026-7eec264c27ff'), U('photo-1552346154-21d32810aba3')],
+    desc:'Engineered for the everyday athlete. A featherweight knit upper meets a responsive foam midsole that returns energy with every stride.' },
+  { id:2, name:'Urban Street Pro', price:3299, mrp:4199, cat:'men', type:'Lifestyle', badge:'NEW ARRIVAL',
+    rating:4.6, reviews:128, sizes:[7,8,9,10,11,12],
+    imgs:[U('photo-1600185365483-26d7a4cc7519'), U('photo-1600269452121-4f2416e55c28')],
+    desc:'A court-inspired silhouette rebuilt for the city. Full-grain overlays, a padded collar and a grippy cupsole built to go the distance.' },
+  { id:3, name:'CloudStep Max', price:2799, mrp:3499, cat:'women', type:'Running', badge:'BESTSELLER',
+    rating:4.9, reviews:341, sizes:[4,5,6,7,8,9],
+    imgs:[U('photo-1595950653106-6c9ebd614d3a'), U('photo-1584735175315-9d5df23860e6')],
+    desc:'Maximum cushioning, minimum weight. The CloudStep Max floats over pavement with a supercritical foam core and a breathable engineered mesh.' },
+  { id:4, name:'Velocity X', price:3999, mrp:4999, cat:'men', type:'Running', badge:null,
+    rating:4.7, reviews:96, sizes:[7,8,9,10,11,12],
+    imgs:[U('photo-1552346154-21d32810aba3'), U('photo-1542291026-7eec264c27ff')],
+    desc:'Built for personal bests. A carbon-infused plate propels you forward while the sculpted heel locks you in at speed.' },
+  { id:5, name:'Classic Court White', price:2199, mrp:2799, cat:'unisex', type:'Court', badge:'BESTSELLER',
+    rating:4.8, reviews:512, sizes:[5,6,7,8,9,10,11],
+    imgs:[U('photo-1600269452121-4f2416e55c28'), U('photo-1595950653106-6c9ebd614d3a')],
+    desc:'The one that never leaves rotation. Clean leather lines, a low-profile sole and an unmistakably timeless look.' },
+  { id:6, name:'Shadow Knit', price:3499, mrp:4299, cat:'women', type:'Lifestyle', badge:'NEW ARRIVAL',
+    rating:4.5, reviews:74, sizes:[4,5,6,7,8,9],
+    imgs:[U('photo-1606107557195-0e29a4b5b4aa'), U('photo-1551107696-a4b0c5a0d9a2')],
+    desc:'A second-skin knit upper in deep charcoal, wrapped around a sculpted midsole for all-day, all-occasion comfort.' },
+  { id:7, name:'AeroFlex Sport', price:2999, mrp:3799, cat:'women', type:'Training', badge:null,
+    rating:4.6, reviews:158, sizes:[4,5,6,7,8,9],
+    imgs:[U('photo-1560769629-975ec94e6a86'), U('photo-1539185441755-769473a23570')],
+    desc:'Lateral stability for studio sessions, cushioning for the commute home. A multi-directional outsole keeps every rep grounded.' },
+  { id:8, name:'StreetEdge Low', price:2699, mrp:3399, cat:'men', type:'Lifestyle', badge:null,
+    rating:4.4, reviews:87, sizes:[6,7,8,9,10,11],
+    imgs:[U('photo-1549298916-b41d501d3772'), U('photo-1525966222134-fcfa99b8ae77')],
+    desc:'Low-profile, high-impact. A minimalist upper in tonal grey sits on a chunky vulcanised sole for effortless off-duty style.' },
+  { id:9, name:'MotionWave Elite', price:4499, mrp:5499, cat:'unisex', type:'Running', badge:'LIMITED',
+    rating:4.9, reviews:63, sizes:[6,7,8,9,10,11,12],
+    imgs:[U('photo-1556906781-9a412961c28c'), U('photo-1460353581641-37baddab0fa2')],
+    desc:'Our most advanced runner. A woven upper, dual-density foam and a wave-shaped plate tuned for marathon-distance efficiency.' },
+  { id:10, name:'Essential Mono', price:1999, mrp:2499, cat:'unisex', type:'Lifestyle', badge:'BESTSELLER',
+    rating:4.7, reviews:389, sizes:[5,6,7,8,9,10,11],
+    imgs:[U('photo-1595341888016-a392ef81b7de'), U('photo-1608231387042-66d1773070a5')],
+    desc:'Stripped back to what matters. An all-white essential with a cushioned footbed and a clean, considered finish.' },
+  { id:11, name:'Lunar Glide', price:3199, mrp:3999, cat:'women', type:'Running', badge:'NEW ARRIVAL',
+    rating:4.6, reviews:44, sizes:[4,5,6,7,8,9],
+    imgs:[U('photo-1608231387042-66d1773070a5'), U('photo-1595950653106-6c9ebd614d3a')],
+    desc:'A soft, gliding ride for recovery days and long walks. Plush underfoot with a breathable, barely-there upper.' },
+  { id:12, name:'Titan Trail', price:4299, mrp:5199, cat:'men', type:'Training', badge:null,
+    rating:4.7, reviews:71, sizes:[7,8,9,10,11,12],
+    imgs:[U('photo-1539185441755-769473a23570'), U('photo-1560769629-975ec94e6a86')],
+    desc:'Aggressive lugs, a rock plate and a reinforced toe. Built to take on gravel, grit and everything in between.' },
+  { id:13, name:'Studio Court', price:2899, mrp:3599, cat:'women', type:'Court', badge:null,
+    rating:4.4, reviews:59, sizes:[4,5,6,7,8,9],
+    imgs:[U('photo-1584735175315-9d5df23860e6'), U('photo-1600185365483-26d7a4cc7519')],
+    desc:'A refined court profile in soft off-white leather. Slim, elegant and endlessly wearable from desk to dinner.' },
+  { id:14, name:'Pulse Runner', price:3799, mrp:4599, cat:'men', type:'Running', badge:null,
+    rating:4.5, reviews:112, sizes:[7,8,9,10,11,12],
+    imgs:[U('photo-1551107696-a4b0c5a0d9a2'), U('photo-1606107557195-0e29a4b5b4aa')],
+    desc:'Tempo-day weapon. A snappy foam core and lightweight mesh upper keep you fast without sacrificing comfort.' },
+  { id:15, name:'Feather Step', price:2399, mrp:2999, cat:'women', type:'Lifestyle', badge:null,
+    rating:4.6, reviews:133, sizes:[4,5,6,7,8,9],
+    imgs:[U('photo-1460353581641-37baddab0fa2'), U('photo-1549298916-b41d501d3772')],
+    desc:'Slip-on ease with a sculpted sole. Feather-light, flexible and made for the days you never stop moving.' },
+  { id:16, name:'Apex Motion', price:4999, mrp:5999, cat:'men', type:'Running', badge:'LIMITED',
+    rating:4.9, reviews:38, sizes:[7,8,9,10,11,12],
+    imgs:[U('photo-1525966222134-fcfa99b8ae77'), U('photo-1556906781-9a412961c28c')],
+    desc:'The pinnacle of the STEPUP line. Lab-tuned cushioning, a precision-fit upper and a finish that speaks for itself.' }
+];
+
+const galleryOf = (p) => {
+  const out = [...p.imgs];
+  for (const d of DETAIL_POOL) {
+    const url = U(d);
+    if (!out.includes(url)) out.push(url);
+    if (out.length >= 3) break;
+  }
+  return out;
+};
+
+const BADGE_STYLE = {
+  'BESTSELLER':  'bg-black text-white',
+  'NEW ARRIVAL': 'bg-white text-black ring-1 ring-black/15',
+  'LIMITED':     'bg-neutral-700 text-white'
+};
+
+/* ═══════════════════════════════════════════════════════════
+   CONTENT EDITOR — STORAGE LAYER
+   ═══════════════════════════════════════════════════════════ */
+const LS_TEXT  = 'stepup_content_text_v1';
+const LS_MEDIA = 'stepup_content_media_v1';
+const IDB_NAME = 'stepup_media_db';
+const IDB_STORE = 'files';
+
+const readLS  = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch { return d; } };
+const writeLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn('Storage full', e); } };
+
+let _dbPromise = null;
+function getDB() {
+  if (_dbPromise) return _dbPromise;
+  _dbPromise = new Promise((res, rej) => {
+    const r = indexedDB.open(IDB_NAME, 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(IDB_STORE)) r.result.createObjectStore(IDB_STORE); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return _dbPromise;
+}
+async function idbPut(id, blob) {
+  const db = await getDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).put(blob, id);
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbGet(id) {
+  const db = await getDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(IDB_STORE, 'readonly');
+    const rq = tx.objectStore(IDB_STORE).get(id);
+    rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
+  });
+}
+async function idbDel(id) {
+  const db = await getDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).delete(id);
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbClear() {
+  const db = await getDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).clear();
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+  });
+}
+const uid = () => 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+
+/** Resize + compress images in-browser so uploads stay lightweight. */
+async function processMediaFile(file) {
+  if (file.type.startsWith('video/')) {
+    if (file.size > 120 * 1024 * 1024) throw new Error('Video is larger than 120 MB.');
+    return { blob: file, type: 'video' };
+  }
+  if (!file.type.startsWith('image/')) throw new Error('Only image or video files are supported.');
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = () => rej(new Error('Could not read that image.'));
+      i.src = objectUrl;
+    });
+    const MAX = 1600;
+    const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+    const w = Math.max(1, Math.round(img.width * scale));
+    const h = Math.max(1, Math.round(img.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.86));
+    return { blob, type: 'image' };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+function blobToDataURL(blob) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(fr.result);
+    fr.onerror = rej;
+    fr.readAsDataURL(blob);
+  });
+}
+
+/** Push saved overrides onto the product objects so every screen reflects them. */
+function syncProducts(ov) {
+  if (!ov) return;
+  PRODUCTS.forEach(p => {
+    const n = ov[`product.${p.id}.name`];
+    if (n) p.name = n;
+    const d = ov[`product.${p.id}.desc`];
+    if (d) p.desc = d;
+    const pr = ov[`product.${p.id}.price`];
+    if (pr) { const v = Number(String(pr).replace(/[^\d]/g, '')); if (v > 0) p.price = v; }
+    const mr = ov[`product.${p.id}.mrp`];
+    if (mr) { const v = Number(String(mr).replace(/[^\d]/g, '')); if (v > 0) p.mrp = v; }
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CONTENT CONTEXT
+   ═══════════════════════════════════════════════════════════ */
+const ContentCtx = createContext(null);
+const useContent = () => useContext(ContentCtx);
+
+function ContentProvider({ children }) {
+  const [textOv, setTextOv]   = useState(() => readLS(LS_TEXT, {}));
+  const [mediaMap, setMediaMap] = useState(() => readLS(LS_MEDIA, {}));
+  const [mediaOv, setMediaOv] = useState({});
+  const [editMode, setEditMode] = useState(false);
+  const [version, setVersion] = useState(0);
+  const [busy, setBusy] = useState(false);
+
+  /* --- hydrate media blobs from IndexedDB --- */
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const map = readLS(LS_MEDIA, {});
+      const out = {};
+      for (const [key, m] of Object.entries(map)) {
+        try {
+          const blob = await idbGet(m.id);
+          if (blob && !cancelled) out[key] = { url: URL.createObjectURL(blob), type: m.type };
+        } catch (e) { /* ignore */ }
+      }
+      if (!cancelled) setMediaOv(out);
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  /* --- apply saved product data on boot --- */
+  useEffect(() => {
+    syncProducts(readLS(LS_TEXT, {}));
+    setVersion(v => v + 1);
+  }, []);
+
+  /* --- keep DOM text in sync with saved overrides --- */
+  const applyAll = useCallback(() => {
+    const ov = readLS(LS_TEXT, {});
+    document.querySelectorAll('[data-edit-key]').forEach(el => {
+      if (el === document.activeElement) return;
+      const key = el.getAttribute('data-edit-key');
+      const val = ov[key];
+      if (val === undefined) return;
+      if (el.getAttribute('data-multiline') === 'true') {
+        const html = String(val).split('\n').map(escapeHtml).join('<br/>');
+        if (el.innerHTML !== html) el.innerHTML = html;
+      } else if (el.textContent !== String(val)) {
+        el.textContent = String(val);
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    let t = null;
+    const obs = new MutationObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(applyAll, 90);
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    applyAll();
+    return () => { obs.disconnect(); clearTimeout(t); };
+  }, [applyAll, version]);
+
+  /* --- toggle contenteditable / body class --- */
+  useEffect(() => {
+    document.body.classList.toggle('edit-mode', editMode);
+    const sync = () => {
+      document.querySelectorAll('[data-edit-key]').forEach(el => {
+        if (editMode) {
+          el.setAttribute('contenteditable', 'true');
+          el.setAttribute('spellcheck', 'false');
+        } else {
+          el.removeAttribute('contenteditable');
+        }
+      });
+    };
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(document.body, { childList: true, subtree: true });
+    return () => obs.disconnect();
+  }, [editMode, version]);
+
+  /* --- swallow clicks on editable text so nothing navigates while editing --- */
+  useEffect(() => {
+    if (!editMode) return;
+    const stop = (e) => {
+      const el = e.target.closest && e.target.closest('[data-edit-key]');
+      if (el) e.stopPropagation();
+    };
+    document.addEventListener('click', stop, true);
+    document.addEventListener('mousedown', stop, true);
+    return () => {
+      document.removeEventListener('click', stop, true);
+      document.removeEventListener('mousedown', stop, true);
+    };
+  }, [editMode]);
+
+  /* --- save text on blur --- */
+  useEffect(() => {
+    if (!editMode) return;
+    const onBlur = (e) => {
+      const el = e.target.closest && e.target.closest('[data-edit-key]');
+      if (!el) return;
+      const key = el.getAttribute('data-edit-key');
+      let val = el.innerText.replace(/\n$/, '');
+      saveText(key, val);
+    };
+    document.addEventListener('blur', onBlur, true);
+    return () => document.removeEventListener('blur', onBlur, true);
+    // eslint-disable-next-line
+  }, [editMode]);
+
+  const saveText = useCallback((key, rawValue) => {
+    let value = rawValue;
+
+    /* price / mrp keys are normalised so the rendered format stays consistent */
+    const pm = key.match(/^product\.(\d+)\.(price|mrp)$/);
+    if (pm) {
+      const num = Number(String(value).replace(/[^\d]/g, ''));
+      if (num > 0) value = fmt(num);
+    }
+
+    setTextOv(prev => {
+      const next = { ...prev, [key]: value };
+      writeLS(LS_TEXT, next);
+      return next;
+    });
+
+    const m = key.match(/^product\.(\d+)\.(name|desc|price|mrp)$/);
+    if (m) {
+      const p = PRODUCTS.find(x => x.id === Number(m[1]));
+      if (p) {
+        if (m[2] === 'price' || m[2] === 'mrp') {
+          const num = Number(String(value).replace(/[^\d]/g, ''));
+          if (num > 0) p[m[2]] = num;
+        } else {
+          p[m[2]] = value;
+        }
+        setVersion(v => v + 1);
+      }
+    }
+  }, []);
+
+  const setMedia = useCallback(async (key, file) => {
+    setBusy(true);
+    try {
+      const { blob, type } = await processMediaFile(file);
+      const id = uid();
+      await idbPut(id, blob);
+
+      const nextMap = { ...readLS(LS_MEDIA, {}), [key]: { id, type } };
+      writeLS(LS_MEDIA, nextMap);
+      setMediaMap(nextMap);
+
+      const url = URL.createObjectURL(blob);
+      setMediaOv(prev => {
+        if (prev[key] && prev[key].url) URL.revokeObjectURL(prev[key].url);
+        return { ...prev, [key]: { url, type } };
+      });
+      setVersion(v => v + 1);
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const removeMedia = useCallback(async (key) => {
+    const map = readLS(LS_MEDIA, {});
+    const entry = map[key];
+    if (entry) { try { await idbDel(entry.id); } catch (e) {} }
+    delete map[key];
+    writeLS(LS_MEDIA, map);
+    setMediaMap(map);
+    setMediaOv(prev => {
+      const next = { ...prev };
+      if (next[key] && next[key].url) URL.revokeObjectURL(next[key].url);
+      delete next[key];
+      return next;
+    });
+    setVersion(v => v + 1);
+  }, []);
+
+  const resetAll = useCallback(async () => {
+    if (!window.confirm('Reset everything to the original design?\n\nThis permanently removes all your text edits and uploaded media from this browser.')) return;
+    localStorage.removeItem(LS_TEXT);
+    localStorage.removeItem(LS_MEDIA);
+    try { await idbClear(); } catch (e) {}
+    window.location.reload();
+  }, []);
+
+  const exportJSON = useCallback(async () => {
+    setBusy(true);
+    try {
+      const mediaOut = {};
+      for (const [key, m] of Object.entries(readLS(LS_MEDIA, {}))) {
+        const blob = await idbGet(m.id);
+        if (blob) mediaOut[key] = { type: m.type, dataUrl: await blobToDataURL(blob) };
+      }
+      const payload = { app: 'STEPUP', version: 1, exportedAt: new Date().toISOString(), text: readLS(LS_TEXT, {}), media: mediaOut };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `stepup-content-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const importJSON = useCallback(async (file) => {
+    setBusy(true);
+    try {
+      const payload = JSON.parse(await file.text());
+      if (!payload || typeof payload !== 'object') throw new Error('Not a valid STEPUP backup file.');
+
+      if (payload.text && typeof payload.text === 'object') {
+        writeLS(LS_TEXT, payload.text);
+        setTextOv(payload.text);
+        syncProducts(payload.text);
+      }
+      if (payload.media && typeof payload.media === 'object') {
+        try { await idbClear(); } catch (e) {}
+        const map = {};
+        const out = {};
+        for (const [key, m] of Object.entries(payload.media)) {
+          const blob = await (await fetch(m.dataUrl)).blob();
+          const id = uid();
+          await idbPut(id, blob);
+          map[key] = { id, type: m.type };
+          out[key] = { url: URL.createObjectURL(blob), type: m.type };
+        }
+        writeLS(LS_MEDIA, map);
+        setMediaMap(map);
+        setMediaOv(out);
+      }
+      setVersion(v => v + 1);
+    } catch (e) {
+      window.alert(e.message || 'Import failed.');
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const value = {
+    textOv, mediaMap, mediaOv, editMode, setEditMode, version, busy,
+    setText: saveText, setMedia, removeMedia, resetAll, exportJSON, importJSON
+  };
+
+  return <ContentCtx.Provider value={value}>{children}</ContentCtx.Provider>;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   STORE (cart / wishlist / toasts / UI)
+   ═══════════════════════════════════════════════════════════ */
+const StoreCtx = createContext(null);
+const useStore = () => useContext(StoreCtx);
+
+function StoreProvider({ children }) {
+  const [cart, setCart] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('stepup_cart')) || []; } catch { return []; }
+  });
+  const [wishlist, setWishlist] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('stepup_wishlist')) || []; } catch { return []; }
+  });
+  const [toasts, setToasts] = useState([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [quickView, setQuickView] = useState(null);
+
+  useEffect(() => { localStorage.setItem('stepup_cart', JSON.stringify(cart)); }, [cart]);
+  useEffect(() => { localStorage.setItem('stepup_wishlist', JSON.stringify(wishlist)); }, [wishlist]);
+
+  const notify = useCallback((msg, type = 'success') => {
+    const id = Date.now() + Math.random();
+    setToasts(t => [...t, { id, msg, type }]);
+    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 2800);
+  }, []);
+
+  const addToCart = useCallback((p, size, qty = 1) => {
+    const key = `${p.id}-${size}`;
+    setCart(c => {
+      const ex = c.find(i => i.key === key);
+      if (ex) return c.map(i => i.key === key ? { ...i, qty: i.qty + qty } : i);
+      return [...c, { key, id: p.id, size, qty }];
+    });
+    notify(`${p.name} · UK ${size} added to bag`);
+    setQuickView(null);
+    setCartOpen(true);
+  }, [notify]);
+
+  const removeFromCart = useCallback((key) => {
+    setCart(c => c.filter(i => i.key !== key));
+    notify('Removed from bag', 'info');
+  }, [notify]);
+
+  const updateQty = useCallback((key, qty) => {
+    if (qty < 1) return;
+    setCart(c => c.map(i => i.key === key ? { ...i, qty } : i));
+  }, []);
+
+  const clearCart = useCallback(() => setCart([]), []);
+
+  const toggleWishlist = useCallback((p) => {
+    setWishlist(w => {
+      const has = w.includes(p.id);
+      notify(has ? `${p.name} removed from wishlist` : `${p.name} saved to wishlist`, has ? 'info' : 'success');
+      return has ? w.filter(id => id !== p.id) : [...w, p.id];
+    });
+  }, [notify]);
+
+  const cartCount = cart.reduce((s, i) => s + i.qty, 0);
+  const detailed = cart
+    .map(i => ({ ...i, product: PRODUCTS.find(p => p.id === i.id) }))
+    .filter(i => i.product);
+  const subtotal = detailed.reduce((s, i) => s + i.product.price * i.qty, 0);
+  const shipping = subtotal === 0 || subtotal >= 1999 ? 0 : 149;
+  const total = subtotal + shipping;
+
+  const value = {
+    cart, detailed, cartCount, subtotal, shipping, total,
+    addToCart, removeFromCart, updateQty, clearCart,
+    wishlist, toggleWishlist,
+    toasts, notify,
+    cartOpen, setCartOpen,
+    searchOpen, setSearchOpen,
+    menuOpen, setMenuOpen,
+    quickView, setQuickView
+  };
+
+  return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SHARED UI
+   ═══════════════════════════════════════════════════════════ */
+function Reveal({ children, delay = 0, className = '' }) {
+  const ref = useRef(null);
+  const [vis, setVis] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setVis(true); io.disconnect(); }
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={`reveal ${vis ? 'is-visible' : ''} ${className}`}
+      style={{ transitionDelay: `${delay}ms` }}>{children}</div>
+  );
+}
+
+/* ─── Image with optional drag-and-drop replacement ─── */
+function Img({ src, alt, className = '', editKey, swapSecond = false, ...rest }) {
+  const { mediaOv, editMode, setMedia, removeMedia } = useContent();
+  const media = editKey ? mediaOv[editKey] : null;
+  const finalSrc = media ? media.url : src;
+  const isVideo = !!(media && media.type === 'video');
+
+  const [loaded, setLoaded] = useState(false);
+  const [err, setErr] = useState(false);
+  const [over, setOver] = useState(false);
+  const inputRef = useRef(null);
+
+  useEffect(() => { setLoaded(false); setErr(false); }, [finalSrc]);
+
+  const handleFile = async (file) => {
+    if (!file || !editKey) return;
+    try { await setMedia(editKey, file); }
+    catch (e) { window.alert(e.message || 'Upload failed.'); }
+  };
+
+  const mediaEl = isVideo ? (
+    <video src={finalSrc} autoPlay muted loop playsInline
+      className={`${className} ${swapSecond ? 'img-swap-second' : ''} ${loaded ? 'opacity-100' : 'opacity-0'} transition-opacity duration-700`}
+      onLoadedData={() => setLoaded(true)} />
+  ) : (
+    <img src={err ? FALLBACK : finalSrc} alt={alt} loading="lazy"
+      onLoad={() => setLoaded(true)}
+      onError={() => { setErr(true); setLoaded(true); }}
+      className={`${className} ${swapSecond ? 'img-swap-second' : ''} ${loaded ? 'opacity-100' : 'opacity-0'} transition-opacity duration-700`}
+      {...rest} />
+  );
+
+  return (
+    <>
+      {!loaded && <div className="absolute inset-0 skeleton" />}
+      {mediaEl}
+      {editMode && editKey && (
+        <div
+          className={`img-edit absolute inset-0 z-20 cursor-pointer transition-colors duration-200 ${over ? 'bg-rose-500/40' : 'hover:bg-black/30'}`}
+          onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setOver(true); }}
+          onDragLeave={(e) => { e.stopPropagation(); setOver(false); }}
+          onDrop={(e) => {
+            e.preventDefault(); e.stopPropagation(); setOver(false);
+            const f = e.dataTransfer.files && e.dataTransfer.files[0];
+            handleFile(f);
+          }}
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); inputRef.current && inputRef.current.click(); }}
+        >
+          <span className="img-edit-label absolute left-1.5 top-1.5 bg-black/80 text-white text-[8px] font-bold uppercase tracking-[0.14em] px-2 py-1 transition-colors">
+            Drop / Click
+          </span>
+          {media && (
+            <button
+              onClick={(e) => { e.stopPropagation(); e.preventDefault(); removeMedia(editKey); }}
+              className="absolute right-1.5 top-1.5 bg-white text-black text-[8px] font-bold uppercase tracking-[0.14em] px-2 py-1 hover:bg-black hover:text-white transition-colors">
+              Reset
+            </button>
+          )}
+          <input ref={inputRef} type="file" accept="image/*,video/*" className="hidden"
+            onChange={(e) => {
+              const f = e.target.files && e.target.files[0];
+              handleFile(f);
+              e.target.value = '';
+            }} />
+        </div>
+      )}
+    </>
+  );
+}
+
+function Stars({ rating, size = 'w-3.5 h-3.5' }) {
+  return (
+    <span className="inline-flex items-center gap-0.5">
+      {[1,2,3,4,5].map(i => (
+        <StarI key={i} filled={i <= Math.round(rating)} className={`${size} ${i <= Math.round(rating) ? 'text-black' : 'text-neutral-300'}`} />
+      ))}
+    </span>
+  );
+}
+
+function Button({ children, variant = 'solid', className = '', ...rest }) {
+  const base = 'inline-flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed';
+  const styles = {
+    solid: 'bg-black text-white px-7 py-4 hover:bg-neutral-800 hover:tracking-[0.22em]',
+    outline: 'border border-black text-black px-7 py-4 hover:bg-black hover:text-white',
+    white: 'bg-white text-black px-7 py-4 hover:bg-neutral-200',
+    ghostLight: 'border border-white/50 text-white px-7 py-4 hover:bg-white hover:text-black hover:border-white'
+  };
+  return <button className={`${base} ${styles[variant]} ${className}`} {...rest}>{children}</button>;
+}
+
+function SectionHeading({ eyebrow, title, sub, center = false, light = false, eyebrowKey, titleKey, subKey }) {
+  return (
+    <Reveal className={center ? 'text-center' : ''}>
+      {eyebrow && (
+        <p data-edit-key={eyebrowKey} className={`text-[11px] font-semibold uppercase tracking-[0.32em] mb-4 ${light ? 'text-white/50' : 'text-neutral-400'}`}>
+          {eyebrow}
+        </p>
+      )}
+      <h2 data-edit-key={titleKey} className={`text-3xl md:text-5xl font-black tracking-[-0.035em] leading-[0.95] ${light ? 'text-white' : 'text-black'}`}>
+        {title}
+      </h2>
+      {sub && <p data-edit-key={subKey} className={`mt-4 max-w-xl text-sm leading-relaxed ${center ? 'mx-auto' : ''} ${light ? 'text-white/60' : 'text-neutral-500'}`}>{sub}</p>}
+    </Reveal>
+  );
+}
+
+function EmptyState({ icon, title, sub, action }) {
+  return (
+    <div className="py-24 flex flex-col items-center text-center px-6">
+      <div className="w-16 h-16 rounded-full bg-neutral-100 flex items-center justify-center mb-6 text-neutral-400">{icon}</div>
+      <h3 className="text-xl font-bold tracking-tight">{title}</h3>
+      <p className="mt-2 text-sm text-neutral-500 max-w-sm">{sub}</p>
+      {action && <div className="mt-8">{action}</div>}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PRODUCT CARD
+   ═══════════════════════════════════════════════════════════ */
+function ProductCard({ p, index = 0 }) {
+  const { addToCart, toggleWishlist, wishlist, setQuickView } = useStore();
+  const wished = wishlist.includes(p.id);
+  const [beat, setBeat] = useState(false);
+  const off = p.mrp ? Math.round((1 - p.price / p.mrp) * 100) : 0;
+
+  const onWish = (e) => {
+    e.stopPropagation();
+    setBeat(true);
+    setTimeout(() => setBeat(false), 450);
+    toggleWishlist(p);
+  };
+
+  return (
+    <Reveal delay={(index % 4) * 70}>
+      <article className="group relative flex flex-col">
+        {/* Media */}
+        <div className="relative overflow-hidden bg-[#f2f2f2] aspect-[4/5] cursor-pointer"
+             onClick={() => go(`product/${p.id}`)}>
+          <Img src={p.imgs[0]} alt={p.name} editKey={`product.${p.id}.img`}
+               className="absolute inset-0 h-full w-full object-cover transition-all duration-[900ms] ease-out group-hover:opacity-0 group-hover:scale-[1.06]" />
+          <Img src={p.imgs[1]} alt={`${p.name} alternate`} editKey={`product.${p.id}.img2`} swapSecond
+               className="absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-[900ms] ease-out group-hover:opacity-100 group-hover:scale-[1.06]" />
+
+          {p.badge && (
+            <span className={`absolute left-3 top-3 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.18em] ${BADGE_STYLE[p.badge] || 'bg-black text-white'}`}>
+              {p.badge}
+            </span>
+          )}
+          {off > 0 && !p.badge && (
+            <span className="absolute left-3 top-3 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.18em] bg-black text-white">
+              −{off}%
+            </span>
+          )}
+
+          <button onClick={onWish} aria-label="Save to wishlist"
+            className={`absolute right-3 top-3 z-10 h-9 w-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center transition-all duration-300 hover:bg-black hover:text-white ${beat ? 'pop' : ''}`}>
+            <HeartI filled={wished} className="w-4 h-4" />
+          </button>
+
+          <button data-hide-in-edit
+            onClick={(e) => { e.stopPropagation(); setQuickView(p); }}
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-5 py-3 bg-white/95 backdrop-blur text-[10px] font-bold uppercase tracking-[0.2em]
+                       opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-400 hover:bg-black hover:text-white">
+            Quick View
+          </button>
+
+          <div data-hide-in-edit className="absolute inset-x-0 bottom-0 bg-black/92 backdrop-blur-sm px-3 py-3 translate-y-0 md:translate-y-full md:group-hover:translate-y-0 transition-transform duration-400 ease-out"
+               onClick={(e) => e.stopPropagation()}>
+            <p className="text-[9px] uppercase tracking-[0.22em] text-white/50 mb-2 text-center">Quick add — select size</p>
+            <div className="flex flex-wrap justify-center gap-1">
+              {p.sizes.map(s => (
+                <button key={s} onClick={() => addToCart(p, s, 1)}
+                  className="min-w-[30px] h-7 px-1.5 text-[11px] font-semibold text-white border border-white/25 hover:bg-white hover:text-black transition-colors duration-200">
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Info */}
+        <div className="pt-4 flex flex-col gap-1.5 cursor-pointer" onClick={() => go(`product/${p.id}`)}>
+          <div className="flex items-start justify-between gap-3">
+            <h3 data-edit-key={`product.${p.id}.name`} className="text-[13.5px] font-semibold tracking-tight leading-snug">{p.name}</h3>
+            <div className="flex items-center gap-1 shrink-0 text-[11px] text-neutral-500">
+              <StarI filled className="w-3 h-3 text-black" />
+              {p.rating}
+            </div>
+          </div>
+          <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-400">{p.type} · {p.cat === 'unisex' ? 'Unisex' : p.cat === 'men' ? 'Men' : 'Women'}</p>
+          <div className="flex items-baseline gap-2">
+            <span data-edit-key={`product.${p.id}.price`} className="text-[14px] font-bold">{fmt(p.price)}</span>
+            {p.mrp > p.price && <span data-edit-key={`product.${p.id}.mrp`} className="text-[12px] text-neutral-400 line-through">{fmt(p.mrp)}</span>}
+            {off > 0 && <span className="text-[11px] font-semibold text-emerald-700">{off}% off</span>}
+          </div>
+          <p className="text-[10.5px] text-neutral-400 tracking-wide">UK {p.sizes[0]} – {p.sizes[p.sizes.length - 1]}</p>
+        </div>
+      </article>
+    </Reveal>
+  );
+}
+
+function ProductSkeleton() {
+  return (
+    <div className="flex flex-col">
+      <div className="aspect-[4/5] skeleton" />
+      <div className="pt-4 space-y-2">
+        <div className="h-3 w-3/4 skeleton" />
+        <div className="h-2.5 w-1/3 skeleton" />
+        <div className="h-3 w-1/2 skeleton" />
+      </div>
+    </div>
+  );
+}
+
+function ProductGrid({ products, loading = false, cols = 'grid-cols-2 lg:grid-cols-4' }) {
+  if (loading) {
+    return (
+      <div className={`grid ${cols} gap-x-5 gap-y-10`}>
+        {Array.from({ length: 8 }).map((_, i) => <ProductSkeleton key={i} />)}
+      </div>
+    );
+  }
+  if (!products.length) {
+    return (
+      <EmptyState icon={<SearchI className="w-6 h-6" />} title="No products found"
+        sub="Try adjusting your filters or search terms to find what you're looking for." />
+    );
+  }
+  return (
+    <div className={`grid ${cols} gap-x-5 gap-y-10`}>
+      {products.map((p, i) => <ProductCard key={p.id} p={p} index={i} />)}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HEADER + NAV
+   ═══════════════════════════════════════════════════════════ */
+const NAV_LINKS = [
+  { label: 'Home',      path: '' },
+  { label: 'Men',       path: 'men' },
+  { label: 'Women',     path: 'women' },
+  { label: 'Sneakers',  path: 'shop' },
+  { label: 'Collections', path: 'shop' },
+  { label: 'About Us',  path: 'about' }
+];
+
+function AnnouncementBar() {
+  const items = [
+    'FREE SHIPPING ON ALL ORDERS ABOVE ₹1,999',
+    'NEW SEASON DROP — SHOP THE LATEST',
+    '30-DAY EASY RETURNS',
+    'STUDENT DISCOUNT — EXTRA 10% OFF'
+  ];
+  return (
+    <div className="bg-black text-white overflow-hidden">
+      <div className="flex whitespace-nowrap marquee py-2.5">
+        {[0, 1].map(k => (
+          <div key={k} className="flex shrink-0">
+            {items.map((t, i) => (
+              <span key={i} className="text-[10px] font-medium uppercase tracking-[0.28em] px-8 inline-flex items-center gap-8">
+                <span data-edit-key={`announce.${i}`}>{t}</span>
+                <span className="text-white/30">◆</span>
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Header({ route }) {
+  const { cartCount, wishlist, setCartOpen, setSearchOpen, setMenuOpen } = useStore();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <header className={`sticky top-0 z-50 bg-white/85 backdrop-blur-xl transition-shadow duration-300 ${scrolled ? 'shadow-[0_1px_0_rgba(0,0,0,0.08)]' : ''}`}>
+      <div className="mx-auto max-w-[1400px] px-5 md:px-8">
+        <div className="flex h-16 md:h-20 items-center justify-between gap-4">
+          <div className="flex items-center gap-8">
+            <button onClick={() => setMenuOpen(true)} className="lg:hidden -ml-1 p-1" aria-label="Open menu">
+              <MenuI className="w-5 h-5" />
+            </button>
+            <nav className="hidden lg:flex items-center gap-8">
+              {NAV_LINKS.map(l => {
+                const active = (route.page === 'home' && l.path === '') || route.page === l.path;
+                return (
+                  <button key={l.label} onClick={() => go(l.path)}
+                    className={`nav-link text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors ${active ? 'active text-black' : 'text-neutral-500 hover:text-black'}`}>
+                    {l.label}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          <button onClick={() => go('')} className="absolute left-1/2 -translate-x-1/2 group">
+            <span className="text-[19px] md:text-[23px] font-black tracking-[-0.02em] leading-none">
+              STEP<span className="inline-block transition-transform duration-500 group-hover:translate-y-[-2px]">U</span>P
+            </span>
+            <span className="block text-[7px] tracking-[0.5em] text-neutral-400 mt-0.5 pl-[2px]">FOOTWEAR</span>
+          </button>
+
+          <div className="flex items-center gap-1.5 md:gap-2.5">
+            <button onClick={() => setSearchOpen(true)} className="p-2 hover:bg-neutral-100 rounded-full transition-colors" aria-label="Search">
+              <SearchI className="w-[18px] h-[18px]" />
+            </button>
+            <button onClick={() => go('about')} className="hidden sm:block p-2 hover:bg-neutral-100 rounded-full transition-colors" aria-label="Account">
+              <UserI className="w-[18px] h-[18px]" />
+            </button>
+            <button onClick={() => go('wishlist')} className="relative p-2 hover:bg-neutral-100 rounded-full transition-colors" aria-label="Wishlist">
+              <HeartI className="w-[18px] h-[18px]" />
+              {wishlist.length > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 h-4 min-w-4 px-1 rounded-full bg-black text-white text-[9px] font-bold flex items-center justify-center">
+                  {wishlist.length}
+                </span>
+              )}
+            </button>
+            <button onClick={() => setCartOpen(true)} className="relative p-2 hover:bg-neutral-100 rounded-full transition-colors" aria-label="Cart">
+              <BagI className="w-[18px] h-[18px]" />
+              {cartCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 h-4 min-w-4 px-1 rounded-full bg-black text-white text-[9px] font-bold flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SEARCH OVERLAY
+   ═══════════════════════════════════════════════════════════ */
+function SearchOverlay() {
+  const { searchOpen, setSearchOpen } = useStore();
+  const [q, setQ] = useState('');
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    if (searchOpen) {
+      setQ('');
+      setTimeout(() => inputRef.current && inputRef.current.focus(), 250);
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [searchOpen]);
+
+  const results = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    if (!term) return [];
+    return PRODUCTS.filter(p =>
+      p.name.toLowerCase().includes(term) ||
+      p.type.toLowerCase().includes(term) ||
+      p.cat.toLowerCase().includes(term)
+    ).slice(0, 6);
+  }, [q]);
+
+  const trending = ['AirFlex Runner', 'Court', 'Running', 'Women', 'Essential Mono'];
+
+  return (
+    <div className={`fixed inset-0 z-[90] ${searchOpen ? '' : 'pointer-events-none'}`} aria-hidden={!searchOpen}>
+      <div onClick={() => setSearchOpen(false)}
+        className={`absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${searchOpen ? 'opacity-100' : 'opacity-0'}`} />
+      <div className={`absolute inset-x-0 top-0 bg-white transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${searchOpen ? 'translate-y-0' : '-translate-y-full'}`}>
+        <div className="mx-auto max-w-[1000px] px-5 md:px-8 py-8 md:py-12">
+          <div className="flex items-center gap-4 border-b border-neutral-200 pb-5">
+            <SearchI className="w-5 h-5 text-neutral-400 shrink-0" />
+            <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)}
+              placeholder="Search sneakers, collections, styles…"
+              className="flex-1 text-lg md:text-2xl font-medium tracking-tight outline-none placeholder:text-neutral-300" />
+            <button onClick={() => setSearchOpen(false)} className="p-2 hover:bg-neutral-100 rounded-full transition-colors">
+              <XI className="w-5 h-5" />
+            </button>
+          </div>
+
+          {!q.trim() && (
+            <div className="mt-8">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-neutral-400 mb-4">Trending searches</p>
+              <div className="flex flex-wrap gap-2">
+                {trending.map(t => (
+                  <button key={t} onClick={() => setQ(t)}
+                    className="px-4 py-2 border border-neutral-200 text-xs font-medium hover:bg-black hover:text-white hover:border-black transition-colors">
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {q.trim() && (
+            <div className="mt-8 max-h-[55vh] overflow-y-auto no-scrollbar">
+              {results.length === 0 ? (
+                <p className="py-10 text-center text-sm text-neutral-400">
+                  No results for “{q}”. Try “runner”, “court” or “women”.
+                </p>
+              ) : (
+                <div className="space-y-1">
+                  {results.map(p => (
+                    <button key={p.id} onClick={() => { setSearchOpen(false); go(`product/${p.id}`); }}
+                      className="w-full flex items-center gap-4 p-3 hover:bg-neutral-50 transition-colors text-left group">
+                      <div className="relative h-16 w-14 bg-neutral-100 overflow-hidden shrink-0">
+                        <Img src={p.imgs[0]} alt={p.name} editKey={`product.${p.id}.img`}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold truncate">{p.name}</p>
+                        <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-400 mt-0.5">{p.type}</p>
+                      </div>
+                      <span className="text-sm font-bold shrink-0">{fmt(p.price)}</span>
+                      <ArrowI className="w-4 h-4 text-neutral-300 group-hover:text-black group-hover:translate-x-1 transition-all" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CART DRAWER
+   ═══════════════════════════════════════════════════════════ */
+function CartDrawer() {
+  const { cartOpen, setCartOpen, detailed, subtotal, shipping, total, updateQty, removeFromCart } = useStore();
+
+  useEffect(() => {
+    document.body.style.overflow = cartOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [cartOpen]);
+
+  const freeShipRemaining = Math.max(0, 1999 - subtotal);
+  const progress = Math.min(100, (subtotal / 1999) * 100);
+
+  return (
+    <div className={`fixed inset-0 z-[95] ${cartOpen ? '' : 'pointer-events-none'}`} aria-hidden={!cartOpen}>
+      <div onClick={() => setCartOpen(false)}
+        className={`absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${cartOpen ? 'opacity-100' : 'opacity-0'}`} />
+      <aside className={`absolute right-0 top-0 h-full w-full max-w-[440px] bg-white flex flex-col shadow-2xl transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${cartOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+        <div className="flex items-center justify-between px-6 py-5 border-b border-neutral-100">
+          <h2 className="text-[11px] font-bold uppercase tracking-[0.24em]">Your Bag ({detailed.length})</h2>
+          <button onClick={() => setCartOpen(false)} className="p-2 -mr-2 hover:bg-neutral-100 rounded-full transition-colors">
+            <XI className="w-5 h-5" />
+          </button>
+        </div>
+
+        {detailed.length > 0 && (
+          <div className="px-6 py-4 bg-neutral-50 border-b border-neutral-100">
+            <p className="text-[11px] text-neutral-600 mb-2">
+              {freeShipRemaining > 0
+                ? <>Add <strong>{fmt(freeShipRemaining)}</strong> more for free shipping</>
+                : <span className="font-semibold text-emerald-700">✓ You've unlocked free shipping</span>}
+            </p>
+            <div className="h-[3px] bg-neutral-200 rounded-full overflow-hidden">
+              <div className="h-full bg-black transition-all duration-700" style={{ width: `${progress}%` }} />
+            </div>
+          </div>
+        )}
+
+        <div className="flex-1 overflow-y-auto px-6">
+          {detailed.length === 0 ? (
+            <div className="h-full flex flex-col items-center justify-center text-center py-16">
+              <BagI className="w-10 h-10 text-neutral-300 mb-5" />
+              <p className="text-base font-bold">Your bag is empty</p>
+              <p className="text-sm text-neutral-500 mt-1.5 max-w-[240px]">Discover the latest drops and find your next pair.</p>
+              <button onClick={() => { setCartOpen(false); go('shop'); }}
+                className="mt-7 bg-black text-white px-7 py-3.5 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-neutral-800 transition-colors">
+                Shop All
+              </button>
+            </div>
+          ) : (
+            <ul className="divide-y divide-neutral-100">
+              {detailed.map(item => (
+                <li key={item.key} className="py-5 flex gap-4">
+                  <div className="relative h-24 w-20 bg-neutral-100 shrink-0 overflow-hidden">
+                    <Img src={item.product.imgs[0]} alt={item.product.name} editKey={`product.${item.product.id}.img`}
+                      className="h-full w-full object-cover" />
+                  </div>
+                  <div className="flex-1 min-w-0 flex flex-col">
+                    <div className="flex justify-between gap-2">
+                      <p className="text-[13px] font-semibold leading-snug">{item.product.name}</p>
+                      <button onClick={() => removeFromCart(item.key)} className="text-neutral-300 hover:text-black transition-colors shrink-0" aria-label="Remove">
+                        <TrashI className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <p className="text-[10px] uppercase tracking-[0.16em] text-neutral-400 mt-1">UK {item.size}</p>
+                    <div className="mt-auto pt-3 flex items-center justify-between">
+                      <div className="flex items-center border border-neutral-200">
+                        <button onClick={() => updateQty(item.key, item.qty - 1)} className="p-1.5 hover:bg-neutral-100 transition-colors" aria-label="Decrease">
+                          <MinusI className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="w-8 text-center text-[12px] font-semibold">{item.qty}</span>
+                        <button onClick={() => updateQty(item.key, item.qty + 1)} className="p-1.5 hover:bg-neutral-100 transition-colors" aria-label="Increase">
+                          <PlusI className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <span className="text-[13px] font-bold">{fmt(item.product.price * item.qty)}</span>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {detailed.length > 0 && (
+          <div className="border-t border-neutral-100 px-6 py-5 space-y-3">
+            <div className="flex justify-between text-[12px] text-neutral-500">
+              <span>Subtotal</span><span className="text-black font-semibold">{fmt(subtotal)}</span>
+            </div>
+            <div className="flex justify-between text-[12px] text-neutral-500">
+              <span>Shipping</span><span className="text-black font-semibold">{shipping === 0 ? 'Free' : fmt(shipping)}</span>
+            </div>
+            <div className="flex justify-between text-[15px] font-bold pt-2 border-t border-neutral-100">
+              <span>Total</span><span>{fmt(total)}</span>
+            </div>
+            <button onClick={() => { setCartOpen(false); go('checkout'); }}
+              className="w-full bg-black text-white py-4 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-neutral-800 transition-colors mt-1">
+              Checkout
+            </button>
+            <button onClick={() => { setCartOpen(false); go('cart'); }}
+              className="w-full border border-neutral-300 py-3.5 text-[11px] font-bold uppercase tracking-[0.2em] hover:border-black transition-colors">
+              View Bag
+            </button>
+          </div>
+        )}
+      </aside>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   QUICK VIEW MODAL
+   ═══════════════════════════════════════════════════════════ */
+function QuickView() {
+  const { quickView: p, setQuickView, addToCart, toggleWishlist, wishlist } = useStore();
+  const [size, setSize] = useState(null);
+  const [imgIdx, setImgIdx] = useState(0);
+  const [err, setErr] = useState(false);
+
+  useEffect(() => { setSize(null); setImgIdx(0); setErr(false); }, [p]);
+  useEffect(() => {
+    document.body.style.overflow = p ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [p]);
+
+  if (!p) return null;
+  const imgs = galleryOf(p);
+  const wished = wishlist.includes(p.id);
+
+  const handleAdd = () => {
+    if (!size) { setErr(true); return; }
+    addToCart(p, size, 1);
+  };
+
+  return (
+    <div className="fixed inset-0 z-[92] flex items-center justify-center p-4">
+      <div onClick={() => setQuickView(null)} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+      <div className="relative bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto no-scrollbar grid md:grid-cols-2 toast-in">
+        <button onClick={() => setQuickView(null)} className="absolute right-3 top-3 z-30 h-9 w-9 bg-white/90 backdrop-blur rounded-full flex items-center justify-center hover:bg-black hover:text-white transition-colors">
+          <XI className="w-4 h-4" />
+        </button>
+
+        <div className="bg-[#f2f2f2]">
+          <div className="relative aspect-[4/5] md:aspect-auto md:h-full min-h-[320px]">
+            <Img src={imgs[imgIdx]} alt={p.name} editKey={imgIdx === 0 ? `product.${p.id}.img` : undefined}
+              className="absolute inset-0 h-full w-full object-cover" />
+          </div>
+          <div className="flex gap-2 p-3 bg-white md:bg-transparent">
+            {imgs.map((src, i) => (
+              <button key={i} onClick={() => setImgIdx(i)}
+                className={`relative h-14 w-12 overflow-hidden bg-neutral-100 ring-1 transition-all ${imgIdx === i ? 'ring-black' : 'ring-neutral-200 hover:ring-neutral-400'}`}>
+                <Img src={src} alt="" className="h-full w-full object-cover" />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="p-6 md:p-9 flex flex-col">
+          <p className="text-[10px] uppercase tracking-[0.26em] text-neutral-400">{p.type}</p>
+          <h2 data-edit-key={`product.${p.id}.name`} className="mt-2 text-2xl md:text-3xl font-black tracking-[-0.03em] leading-tight">{p.name}</h2>
+          <div className="mt-2 flex items-center gap-2">
+            <Stars rating={p.rating} />
+            <span className="text-[11px] text-neutral-400">{p.rating} ({p.reviews} reviews)</span>
+          </div>
+          <div className="mt-4 flex items-baseline gap-2.5">
+            <span data-edit-key={`product.${p.id}.price`} className="text-xl font-bold">{fmt(p.price)}</span>
+            {p.mrp > p.price && <span data-edit-key={`product.${p.id}.mrp`} className="text-sm text-neutral-400 line-through">{fmt(p.mrp)}</span>}
+            {p.mrp > p.price && (
+              <span className="text-[11px] font-semibold text-emerald-700">
+                {Math.round((1 - p.price / p.mrp) * 100)}% off
+              </span>
+            )}
+          </div>
+          <p data-edit-key={`product.${p.id}.desc`} className="mt-4 text-[13px] leading-relaxed text-neutral-600">{p.desc}</p>
+
+          <div className="mt-6">
+            <div className="flex items-center justify-between mb-2.5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em]">Select Size (UK)</p>
+              {err && <p className="text-[10px] font-semibold text-red-600">Please select a size</p>}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {p.sizes.map(s => (
+                <button key={s} onClick={() => { setSize(s); setErr(false); }}
+                  className={`min-w-[46px] h-11 text-[12px] font-semibold border transition-all duration-200 ${
+                    size === s ? 'bg-black text-white border-black' : 'border-neutral-300 hover:border-black'
+                  }`}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-6 flex gap-2.5">
+            <button onClick={handleAdd}
+              className="flex-1 bg-black text-white py-4 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-neutral-800 transition-colors">
+              Add to Bag
+            </button>
+            <button onClick={() => toggleWishlist(p)} aria-label="Wishlist"
+              className={`h-[52px] w-[52px] border flex items-center justify-center transition-colors ${wished ? 'bg-black text-white border-black' : 'border-neutral-300 hover:border-black'}`}>
+              <HeartI filled={wished} className="w-5 h-5" />
+            </button>
+          </div>
+
+          <button onClick={() => { setQuickView(null); go(`product/${p.id}`); }}
+            className="mt-4 text-[11px] font-semibold uppercase tracking-[0.18em] link-underline self-start">
+            View full details
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MOBILE MENU
+   ═══════════════════════════════════════════════════════════ */
+function MobileMenu() {
+  const { menuOpen, setMenuOpen, wishlist, cartCount } = useStore();
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [menuOpen]);
+
+  return (
+    <div className={`fixed inset-0 z-[96] lg:hidden ${menuOpen ? '' : 'pointer-events-none'}`} aria-hidden={!menuOpen}>
+      <div onClick={() => setMenuOpen(false)}
+        className={`absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${menuOpen ? 'opacity-100' : 'opacity-0'}`} />
+      <aside className={`absolute left-0 top-0 h-full w-[86%] max-w-[360px] bg-white flex flex-col transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${menuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className="flex items-center justify-between px-6 h-16 border-b border-neutral-100">
+          <span className="text-lg font-black tracking-tight">STEPUP</span>
+          <button onClick={() => setMenuOpen(false)} className="p-2 -mr-2"><XI className="w-5 h-5" /></button>
+        </div>
+        <nav className="flex-1 overflow-y-auto py-4">
+          {NAV_LINKS.map(l => (
+            <button key={l.label} onClick={() => { setMenuOpen(false); go(l.path); }}
+              className="w-full text-left px-6 py-4 text-[13px] font-semibold uppercase tracking-[0.14em] border-b border-neutral-50 hover:bg-neutral-50 transition-colors">
+              {l.label}
+            </button>
+          ))}
+          {[
+            { label: `Wishlist (${wishlist.length})`, path: 'wishlist' },
+            { label: `Bag (${cartCount})`, path: 'cart' },
+            { label: 'Contact Us', path: 'contact' },
+            { label: 'FAQ', path: 'faq' }
+          ].map(l => (
+            <button key={l.label} onClick={() => { setMenuOpen(false); go(l.path); }}
+              className="w-full text-left px-6 py-3.5 text-[12px] font-medium text-neutral-500 hover:text-black border-b border-neutral-50 transition-colors">
+              {l.label}
+            </button>
+          ))}
+        </nav>
+        <div className="px-6 py-5 border-t border-neutral-100 flex gap-4 text-neutral-400">
+          <InstaI className="w-5 h-5" /><FbI className="w-5 h-5" /><PinI className="w-5 h-5" />
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TOASTS
+   ═══════════════════════════════════════════════════════════ */
+function Toasts() {
+  const { toasts } = useStore();
+  return (
+    <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 items-center pointer-events-none w-[calc(100%-2rem)] max-w-sm">
+      {toasts.map(t => (
+        <div key={t.id}
+          className="toast-in w-full flex items-center gap-3 bg-black text-white px-5 py-3.5 shadow-2xl">
+          <span className={`shrink-0 h-5 w-5 rounded-full flex items-center justify-center ${t.type === 'info' ? 'bg-white/15' : 'bg-white text-black'}`}>
+            {t.type === 'info' ? <XI className="w-3 h-3" /> : <CheckI className="w-3 h-3" sw={3} />}
+          </span>
+          <p className="text-[12px] font-medium leading-snug">{t.msg}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HOME PAGE
+   ═══════════════════════════════════════════════════════════ */
+const HERO_IMG = U('photo-1552346154-21d32810aba3', 1800);
+
+function Hero() {
+  const [y, setY] = useState(0);
+  useEffect(() => {
+    let raf = null;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { setY(window.scrollY); raf = null; });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <section className="relative h-[88vh] min-h-[560px] w-full overflow-hidden bg-black">
+      <div className="absolute inset-0 will-change-transform"
+        style={{ transform: `translate3d(0, ${Math.min(y * 0.28, 220)}px, 0) scale(1.08)` }}>
+        <Img src={HERO_IMG} alt="STEPUP premium sneaker campaign" editKey="hero.bg"
+          className="h-full w-full object-cover opacity-75 grayscale contrast-[1.08]" />
+      </div>
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/35" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(0,0,0,.55)_100%)]" />
+
+      <div className="relative z-10 mx-auto max-w-[1400px] px-5 md:px-8 h-full flex flex-col justify-end pb-16 md:pb-24">
+        <p data-edit-key="hero.eyebrow" className="up text-[10px] md:text-[11px] font-semibold uppercase tracking-[0.36em] text-white/60 mb-5"
+           style={{ animationDelay: '.05s' }}>
+          New Season — AW Collection
+        </p>
+        <h1 data-edit-key="hero.title" data-multiline="true"
+            className="up text-white font-black tracking-[-0.045em] leading-[0.86] text-[13vw] sm:text-[10vw] lg:text-[7.4vw] max-w-[16ch]"
+            style={{ animationDelay: '.15s' }}>
+          STEP INTO<br />YOUR NEXT<br />LEVEL.
+        </h1>
+        <p data-edit-key="hero.sub" className="up mt-6 text-white/70 text-sm md:text-base max-w-md leading-relaxed"
+           style={{ animationDelay: '.3s' }}>
+          Designed for movement. Built for style.
+        </p>
+        <div className="up mt-9 flex flex-wrap gap-3" style={{ animationDelay: '.42s' }}>
+          <Button variant="white" onClick={() => go('men')}>Shop Men</Button>
+          <Button variant="ghostLight" onClick={() => go('women')}>Shop Women</Button>
+        </div>
+      </div>
+
+      <div className="absolute bottom-6 right-6 md:right-10 hidden md:flex flex-col items-center gap-2 text-white/40">
+        <span className="text-[9px] uppercase tracking-[0.3em] [writing-mode:vertical-rl]">Scroll</span>
+        <span className="h-10 w-[1px] bg-white/25" />
+      </div>
+    </section>
+  );
+}
+
+const CATEGORIES = [
+  { title: "Men's Collection", sub: 'Engineered for the everyday', img: U('photo-1600185365483-26d7a4cc7519', 1000), path: 'men' },
+  { title: "Women's Collection", sub: 'Form meets function', img: U('photo-1595950653106-6c9ebd614d3a', 1000), path: 'women' },
+  { title: 'Running Sneakers', sub: 'Built for speed', img: U('photo-1560769629-975ec94e6a86', 1000), path: 'shop' }
+];
+
+function FeaturedCategories() {
+  return (
+    <section className="mx-auto max-w-[1400px] px-5 md:px-8 py-16 md:py-24">
+      <div className="flex items-end justify-between mb-10 md:mb-14">
+        <SectionHeading eyebrow="Shop by category" title={<>FIND YOUR PAIR</>} eyebrowKey="cat.eyebrow" titleKey="cat.title" />
+        <button onClick={() => go('shop')}
+          className="hidden sm:inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] link-underline">
+          View All <ArrowI className="w-4 h-4" />
+        </button>
+      </div>
+      <div className="grid gap-4 md:gap-5 md:grid-cols-3">
+        {CATEGORIES.map((c, i) => (
+          <Reveal key={c.title} delay={i * 110}>
+            <button onClick={() => go(c.path)} className="group relative block w-full overflow-hidden bg-neutral-900 aspect-[4/5] md:aspect-[3/4]">
+              <Img src={c.img} alt={c.title} editKey={`cat.${i}.img`}
+                className="absolute inset-0 h-full w-full object-cover grayscale transition-all duration-[1100ms] ease-out group-hover:scale-110 group-hover:grayscale-0" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-6 md:p-7 text-left">
+                <p data-edit-key={`cat.${i}.sub`} className="text-[9px] uppercase tracking-[0.3em] text-white/50 mb-2">{c.sub}</p>
+                <h3 data-edit-key={`cat.${i}.title`} className="text-white text-xl md:text-2xl font-bold tracking-tight">{c.title}</h3>
+                <span className="mt-4 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-white/80 group-hover:text-white transition-colors">
+                  Shop Now
+                  <ArrowI className="w-4 h-4 transition-transform duration-500 group-hover:translate-x-1.5" />
+                </span>
+              </div>
+            </button>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function TrendingSection() {
+  const products = PRODUCTS.slice(0, 10);
+  return (
+    <section className="mx-auto max-w-[1400px] px-5 md:px-8 pb-16 md:pb-24">
+      <div className="flex items-end justify-between mb-10 md:mb-14">
+        <SectionHeading eyebrow="Most wanted" title={<>TRENDING NOW</>}
+          sub="The pairs everyone's talking about this season."
+          eyebrowKey="trend.eyebrow" titleKey="trend.title" subKey="trend.sub" />
+        <button onClick={() => go('shop')}
+          className="hidden sm:inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] link-underline shrink-0 mb-1">
+          Shop All <ArrowI className="w-4 h-4" />
+        </button>
+      </div>
+      <ProductGrid products={products} />
+      <div className="mt-12 text-center sm:hidden">
+        <Button variant="outline" onClick={() => go('shop')}>Shop All Products</Button>
+      </div>
+    </section>
+  );
+}
+
+function PromoBanner() {
+  return (
+    <section className="relative overflow-hidden bg-black">
+      <div className="mx-auto max-w-[1400px] px-5 md:px-8">
+        <div className="grid lg:grid-cols-2 items-center">
+          <Reveal className="relative aspect-[16/11] lg:aspect-[4/3] overflow-hidden order-2 lg:order-1">
+            <Img src={U('photo-1542291026-7eec264c27ff', 1200)} alt="Campaign" editKey="promo.img"
+              className="h-full w-full object-cover grayscale hover:grayscale-0 transition-all duration-[1200ms] hover:scale-105" />
+          </Reveal>
+          <div className="py-16 md:py-24 lg:pl-16 order-1 lg:order-2">
+            <Reveal>
+              <p data-edit-key="promo.eyebrow" className="text-[10px] font-semibold uppercase tracking-[0.34em] text-white/40 mb-5">The Campaign</p>
+              <h2 data-edit-key="promo.title" data-multiline="true"
+                  className="text-white text-3xl md:text-5xl lg:text-[56px] font-black tracking-[-0.04em] leading-[0.92]">
+                MORE THAN<br />SHOES.<br /><span className="text-white/40">IT'S A<br />STATEMENT.</span>
+              </h2>
+              <p data-edit-key="promo.sub" className="mt-6 text-white/55 text-sm leading-relaxed max-w-sm">
+                Every silhouette is a decision. Crafted from considered materials, finished by hand, and built to be worn every single day.
+              </p>
+              <div className="mt-9">
+                <Button variant="white" onClick={() => go('shop')}>Shop Collection</Button>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function BestSellers() {
+  const items = [...PRODUCTS].sort((a, b) => b.rating - a.rating).slice(0, 8);
+  const scroller = useRef(null);
+  const drag = useRef({ down: false, startX: 0, scroll: 0 });
+
+  const onDown = (e) => {
+    const el = scroller.current;
+    drag.current = { down: true, startX: e.clientX, scroll: el.scrollLeft };
+    el.classList.add('dragging');
+  };
+  const onMove = (e) => {
+    if (!drag.current.down) return;
+    const el = scroller.current;
+    el.scrollLeft = drag.current.scroll - (e.clientX - drag.current.startX);
+  };
+  const onUp = () => {
+    drag.current.down = false;
+    if (scroller.current) scroller.current.classList.remove('dragging');
+  };
+
+  const scrollBy = (dir) => {
+    if (scroller.current) scroller.current.scrollBy({ left: dir * 340, behavior: 'smooth' });
+  };
+
+  return (
+    <section className="py-16 md:py-24 bg-[#fafafa]">
+      <div className="mx-auto max-w-[1400px] px-5 md:px-8">
+        <div className="flex items-end justify-between mb-10">
+          <SectionHeading eyebrow="Fan favourites" title={<>BEST SELLERS</>} eyebrowKey="best.eyebrow" titleKey="best.title" />
+          <div className="hidden md:flex gap-2">
+            <button onClick={() => scrollBy(-1)} className="h-10 w-10 border border-neutral-300 flex items-center justify-center hover:bg-black hover:text-white hover:border-black transition-colors">
+              <ChevI className="w-4 h-4 rotate-180" />
+            </button>
+            <button onClick={() => scrollBy(1)} className="h-10 w-10 border border-neutral-300 flex items-center justify-center hover:bg-black hover:text-white hover:border-black transition-colors">
+              <ChevI className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+      <div
+        ref={scroller}
+        onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp} onMouseLeave={onUp}
+        className="flex gap-4 md:gap-5 overflow-x-auto no-scrollbar px-5 md:px-8 snap-x snap-mandatory cursor-grab select-none pb-2"
+        style={{ scrollBehavior: drag.current.down ? 'auto' : 'smooth' }}
+      >
+        {items.map((p, i) => (
+          <div key={p.id} className="w-[66vw] sm:w-[42vw] md:w-[30vw] lg:w-[22vw] max-w-[300px] shrink-0 snap-start">
+            <ProductCard p={p} index={i} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function BrandStory() {
+  return (
+    <section className="mx-auto max-w-[1400px] px-5 md:px-8 py-16 md:py-24">
+      <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+        <Reveal className="relative overflow-hidden aspect-[4/3] lg:aspect-[5/6] bg-neutral-100">
+          <Img src={U('photo-1441986300917-64674bd600d8', 1200)} alt="STEPUP studio" editKey="story.img"
+            className="h-full w-full object-cover grayscale transition-all duration-[1200ms] hover:scale-105 hover:grayscale-0" />
+          <div className="absolute bottom-5 left-5 bg-white px-5 py-4">
+            <p data-edit-key="story.stat" className="text-2xl font-black tracking-tight">12+</p>
+            <p data-edit-key="story.statlabel" className="text-[9px] uppercase tracking-[0.22em] text-neutral-500 mt-1">Years of craft</p>
+          </div>
+        </Reveal>
+        <div>
+          <Reveal>
+            <p data-edit-key="story.eyebrow" className="text-[11px] font-semibold uppercase tracking-[0.32em] text-neutral-400 mb-5">Our Story</p>
+            <h2 data-edit-key="story.title" data-multiline="true"
+                className="text-3xl md:text-5xl font-black tracking-[-0.04em] leading-[0.95]">
+              BUILT FOR<br />EVERY STEP.
+            </h2>
+            <p data-edit-key="story.p1" className="mt-6 text-[14px] leading-relaxed text-neutral-600 max-w-md">
+              STEPUP began with a simple belief — that great footwear shouldn't ask you to choose between
+              performance and design. Every pair starts in our studio, where materials are tested,
+              silhouettes are refined, and nothing ships until it feels right.
+            </p>
+            <p data-edit-key="story.p2" className="mt-4 text-[14px] leading-relaxed text-neutral-600 max-w-md">
+              Today, our shoes are worn on morning runs, in studio sessions, on long commutes and
+              everywhere in between. One standard, every step.
+            </p>
+            <div className="mt-9">
+              <Button variant="solid" onClick={() => go('about')}>Discover Our Story</Button>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const REVIEWS = [
+  { name: 'Aarav Mehta', loc: 'Mumbai', rating: 5, text: 'The AirFlex Runner is genuinely the most comfortable pair I own. Lightweight, breathable, and they still look sharp after six months of daily wear.' },
+  { name: 'Priya Sharma', loc: 'Bengaluru', rating: 5, text: 'Ordered the CloudStep Max on a Friday and had them by Monday. The packaging alone feels premium — and the fit is perfect.' },
+  { name: 'Rohan Kapoor', loc: 'Delhi', rating: 4, text: 'Classic Court White goes with everything. Sizing runs true, the leather has held up beautifully, and the sole grip is excellent.' }
+];
+
+function Reviews() {
+  return (
+    <section className="bg-black py-16 md:py-24">
+      <div className="mx-auto max-w-[1400px] px-5 md:px-8">
+        <SectionHeading eyebrow="What they say" title={<>REAL REVIEWS</>} center light
+          sub="Over 4,800 verified reviews from customers across India."
+          eyebrowKey="reviews.eyebrow" titleKey="reviews.title" subKey="reviews.sub" />
+        <div className="mt-12 md:mt-16 grid gap-4 md:gap-5 md:grid-cols-3">
+          {REVIEWS.map((r, i) => (
+            <Reveal key={r.name} delay={i * 110}>
+              <div className="h-full border border-white/12 p-7 md:p-8 hover:border-white/35 transition-colors duration-500">
+                <Stars rating={r.rating} size="w-4 h-4" />
+                <p data-edit-key={`review.${i}.text`} className="mt-5 text-[13.5px] leading-relaxed text-white/70">“{r.text}”</p>
+                <div className="mt-7 pt-5 border-t border-white/10 flex items-center gap-3">
+                  <div className="h-9 w-9 rounded-full bg-white/10 flex items-center justify-center text-[11px] font-bold text-white">
+                    {r.name.charAt(0)}
+                  </div>
+                  <div>
+                    <p data-edit-key={`review.${i}.name`} className="text-[12px] font-semibold text-white">{r.name}</p>
+                    <p data-edit-key={`review.${i}.loc`} className="text-[10px] uppercase tracking-[0.18em] text-white/35 mt-0.5">{r.loc} · Verified Buyer</p>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Newsletter() {
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState('');
+  const [done, setDone] = useState(false);
+  const { notify } = useStore();
+
+  const submit = (e) => {
+    e.preventDefault();
+    const re = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+    if (!re.test(email.trim())) { setError('Please enter a valid email address.'); return; }
+    setError('');
+    setDone(true);
+    notify('You\'re on the list. Welcome to STEPUP.');
+    setEmail('');
+  };
+
+  return (
+    <section className="mx-auto max-w-[1400px] px-5 md:px-8 py-16 md:py-24">
+      <Reveal>
+        <div className="border border-neutral-200 px-6 py-14 md:px-16 md:py-20 text-center">
+          <p data-edit-key="news.eyebrow" className="text-[10px] font-semibold uppercase tracking-[0.34em] text-neutral-400 mb-4">Newsletter</p>
+          <h2 data-edit-key="news.title" className="text-3xl md:text-5xl font-black tracking-[-0.04em]">GET FIRST ACCESS.</h2>
+          <p data-edit-key="news.sub" className="mt-4 text-sm text-neutral-500 max-w-md mx-auto">
+            Early drops, restocks and members-only offers. No noise — just the good stuff.
+          </p>
+          {done ? (
+            <div className="mt-9 inline-flex items-center gap-3 bg-black text-white px-7 py-4">
+              <CheckI className="w-4 h-4" sw={2.5} />
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Subscribed — welcome aboard</span>
+            </div>
+          ) : (
+            <form onSubmit={submit} className="mt-9 max-w-md mx-auto">
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex-1 text-left">
+                  <input
+                    type="email" value={email}
+                    onChange={e => { setEmail(e.target.value); setError(''); }}
+                    placeholder="Enter your email address"
+                    className={`w-full border px-5 py-4 text-sm outline-none transition-colors ${error ? 'border-red-500' : 'border-neutral-300 focus:border-black'}`} />
+                  {error && <p className="mt-2 text-[11px] font-medium text-red-600">{error}</p>}
+                </div>
+                <button type="submit"
+                  className="bg-black text-white px-8 py-4 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-neutral-800 transition-colors shrink-0">
+                  Subscribe
+                </button>
+              </div>
+              <p className="mt-4 text-[10.5px] text-neutral-400">By subscribing you agree to our Privacy Policy.</p>
+            </form>
+          )}
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+function HomePage() {
+  return (
+    <div className="page-in">
+      <Hero />
+      <FeaturedCategories />
+      <TrendingSection />
+      <PromoBanner />
+      <BestSellers />
+      <BrandStory />
+      <Reviews />
+      <Newsletter />
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SHOP PAGE (with filters / sort / pagination)
+   ═══════════════════════════════════════════════════════════ */
+function FilterGroup({ title, children }) {
+  return (
+    <div className="border-b border-neutral-200 pb-6">
+      <h4 className="text-[10px] font-bold uppercase tracking-[0.24em] mb-4">{title}</h4>
+      {children}
+    </div>
+  );
+}
+
+function ShopPage({ lockedCat = null }) {
+  const [cats, setCats] = useState(lockedCat ? [lockedCat] : []);
+  const [maxPrice, setMaxPrice] = useState(5000);
+  const [sizes, setSizes] = useState([]);
+  const [sort, setSort] = useState('featured');
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [mobileFilters, setMobileFilters] = useState(false);
+  const PER_PAGE = 8;
+
+  const title = lockedCat === 'men' ? "MEN'S COLLECTION" : lockedCat === 'women' ? "WOMEN'S COLLECTION" : 'SHOP ALL';
+  const eyebrow = lockedCat === 'men' ? 'Men' : lockedCat === 'women' ? 'Women' : 'All Products';
+  const prefix = lockedCat || 'shop';
+
+  useEffect(() => { setPage(1); }, [cats, maxPrice, sizes, sort]);
+
+  useEffect(() => {
+    setLoading(true);
+    const t = setTimeout(() => setLoading(false), 380);
+    return () => clearTimeout(t);
+  }, [cats, maxPrice, sizes, sort, page, lockedCat]);
+
+  const filtered = useMemo(() => {
+    let list = [...PRODUCTS];
+    if (cats.length) list = list.filter(p => cats.includes(p.cat));
+    list = list.filter(p => p.price <= maxPrice);
+    if (sizes.length) list = list.filter(p => p.sizes.some(s => sizes.includes(s)));
+    switch (sort) {
+      case 'price-low': list.sort((a, b) => a.price - b.price); break;
+      case 'price-high': list.sort((a, b) => b.price - a.price); break;
+      case 'newest': list.sort((a, b) => b.id - a.id); break;
+      case 'popularity': list.sort((a, b) => b.rating - a.rating); break;
+      default: list.sort((a, b) => a.id - b.id);
+    }
+    return list;
+  }, [cats, maxPrice, sizes, sort]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const paginated = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
+  const toggleCat = (c) => { if (lockedCat) return; setCats(prev => prev.includes(c) ? prev.filter(x => x !== c) : [...prev, c]); };
+  const toggleSize = (s) => setSizes(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s]);
+  const clearAll = () => { if (!lockedCat) setCats([]); setMaxPrice(5000); setSizes([]); setSort('featured'); };
+  const activeCount = cats.length + sizes.length + (maxPrice < 5000 ? 1 : 0);
+
+  const FilterPanel = (
+    <div className="space-y-6">
+      {!lockedCat && (
+        <FilterGroup title="Category">
+          <div className="space-y-2.5">
+            {[['men', 'Men'], ['women', 'Women'], ['unisex', 'Unisex']].map(([v, l]) => (
+              <label key={v} className="flex items-center gap-3 cursor-pointer group">
+                <span className={`h-4 w-4 border flex items-center justify-center transition-colors ${cats.includes(v) ? 'bg-black border-black' : 'border-neutral-300 group-hover:border-black'}`}>
+                  {cats.includes(v) && <CheckI className="w-3 h-3 text-white" sw={3} />}
+                </span>
+                <input type="checkbox" className="sr-only" checked={cats.includes(v)} onChange={() => toggleCat(v)} />
+                <span className="text-[13px]">{l}</span>
+              </label>
+            ))}
+          </div>
+        </FilterGroup>
+      )}
+
+      <FilterGroup title="Max Price">
+        <input type="range" min="1500" max="5000" step="100" value={maxPrice}
+          onChange={e => setMaxPrice(Number(e.target.value))} className="w-full" />
+        <div className="flex justify-between mt-3 text-[11px] text-neutral-500">
+          <span>₹1,500</span>
+          <span className="font-semibold text-black">{fmt(maxPrice)}</span>
+        </div>
+      </FilterGroup>
+
+      <FilterGroup title="Size (UK)">
+        <div className="grid grid-cols-4 gap-2">
+          {[4,5,6,7,8,9,10,11,12].map(s => (
+            <button key={s} onClick={() => toggleSize(s)}
+              className={`h-9 text-[12px] font-semibold border transition-all ${sizes.includes(s) ? 'bg-black text-white border-black' : 'border-neutral-300 hover:border-black'}`}>
+              {s}
+            </button>
+          ))}
+        </div>
+      </FilterGroup>
+
+      <button onClick={clearAll} className="text-[11px] font-semibold uppercase tracking-[0.18em] link-underline">
+        Clear all filters
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="page-in mx-auto max-w-[1400px] px-5 md:px-8 py-10 md:py-14">
+      <div className="mb-8 md:mb-10">
+        <p data-edit-key={`${prefix}.eyebrow`} className="text-[10px] uppercase tracking-[0.32em] text-neutral-400 mb-3">{eyebrow}</p>
+        <h1 data-edit-key={`${prefix}.title`} className="text-3xl md:text-5xl font-black tracking-[-0.04em] leading-none">{title}</h1>
+        <p className="mt-3 text-[13px] text-neutral-500">{filtered.length} product{filtered.length !== 1 && 's'}</p>
+      </div>
+
+      <div className="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-neutral-200">
+        <button onClick={() => setMobileFilters(true)}
+          className="lg:hidden inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] border border-neutral-300 px-4 py-2.5 hover:border-black transition-colors">
+          <FilterI className="w-4 h-4" /> Filters {activeCount > 0 && `(${activeCount})`}
+        </button>
+        <div className="hidden lg:block text-[11px] uppercase tracking-[0.18em] text-neutral-400">
+          {filtered.length} Results
+        </div>
+        <div className="flex items-center gap-2 ml-auto">
+          <label className="text-[10px] uppercase tracking-[0.18em] text-neutral-400 hidden sm:block">Sort</label>
+          <select value={sort} onChange={e => setSort(e.target.value)}
+            className="border border-neutral-300 px-3 py-2.5 text-[12px] font-medium outline-none focus:border-black transition-colors bg-white cursor-pointer">
+            <option value="featured">Featured</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="newest">Newest</option>
+            <option value="popularity">Popularity</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-[240px_1fr] gap-10">
+        <aside className="hidden lg:block sticky top-24 self-start">{FilterPanel}</aside>
+
+        <div>
+          <ProductGrid products={paginated} loading={loading} cols="grid-cols-2 xl:grid-cols-3" />
+
+          {!loading && filtered.length > 0 && totalPages > 1 && (
+            <div className="mt-14 flex items-center justify-center gap-2">
+              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
+                className="h-10 w-10 border border-neutral-300 flex items-center justify-center disabled:opacity-30 hover:border-black transition-colors">
+                <ChevI className="w-4 h-4 rotate-180" />
+              </button>
+              {Array.from({ length: totalPages }).map((_, i) => (
+                <button key={i} onClick={() => setPage(i + 1)}
+                  className={`h-10 w-10 text-[12px] font-semibold border transition-colors ${page === i + 1 ? 'bg-black text-white border-black' : 'border-neutral-300 hover:border-black'}`}>
+                  {i + 1}
+                </button>
+              ))}
+              <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
+                className="h-10 w-10 border border-neutral-300 flex items-center justify-center disabled:opacity-30 hover:border-black transition-colors">
+                <ChevI className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className={`fixed inset-0 z-[97] lg:hidden ${mobileFilters ? '' : 'pointer-events-none'}`}>
+        <div onClick={() => setMobileFilters(false)}
+          className={`absolute inset-0 bg-black/50 transition-opacity duration-300 ${mobileFilters ? 'opacity-100' : 'opacity-0'}`} />
+        <aside className={`absolute left-0 top-0 h-full w-[88%] max-w-[360px] bg-white overflow-y-auto transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${mobileFilters ? 'translate-x-0' : '-translate-x-full'}`}>
+          <div className="flex items-center justify-between px-6 h-16 border-b border-neutral-100 sticky top-0 bg-white z-10">
+            <span className="text-[11px] font-bold uppercase tracking-[0.24em]">Filters</span>
+            <button onClick={() => setMobileFilters(false)} className="p-2 -mr-2"><XI className="w-5 h-5" /></button>
+          </div>
+          <div className="p-6">{FilterPanel}</div>
+          <div className="p-6 pt-0 sticky bottom-0 bg-white">
+            <button onClick={() => setMobileFilters(false)}
+              className="w-full bg-black text-white py-4 text-[11px] font-bold uppercase tracking-[0.2em]">
+              Show {filtered.length} Results
+            </button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PRODUCT DETAIL PAGE
+   ═══════════════════════════════════════════════════════════ */
+function Accordion({ items }) {
+  const [open, setOpen] = useState(0);
+  return (
+    <div className="divide-y divide-neutral-200 border-y border-neutral-200">
+      {items.map((it, i) => (
+        <div key={i}>
+          <button onClick={() => setOpen(open === i ? -1 : i)}
+            className="w-full flex items-center justify-between py-4 text-left">
+            <span className="text-[12px] font-bold uppercase tracking-[0.16em]">{it.q}</span>
+            <PlusI className={`w-4 h-4 shrink-0 transition-transform duration-300 ${open === i ? 'rotate-45' : ''}`} />
+          </button>
+          <div className={`overflow-hidden transition-all duration-400 ease-[cubic-bezier(.22,1,.36,1)] ${open === i ? 'max-h-60 opacity-100 pb-5' : 'max-h-0 opacity-0'}`}>
+            <p className="text-[13px] leading-relaxed text-neutral-600 pr-6">{it.a}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ProductPage({ id }) {
+  const p = PRODUCTS.find(x => x.id === id);
+  const { addToCart, toggleWishlist, wishlist } = useStore();
+  const [size, setSize] = useState(null);
+  const [qty, setQty] = useState(1);
+  const [active, setActive] = useState(0);
+  const [err, setErr] = useState(false);
+  const [beat, setBeat] = useState(false);
+
+  useEffect(() => { setSize(null); setQty(1); setActive(0); setErr(false); }, [id]);
+
+  if (!p) {
+    return (
+      <div className="page-in">
+        <EmptyState icon={<SearchI className="w-6 h-6" />} title="Product not found"
+          sub="The product you're looking for doesn't exist or has been removed."
+          action={<Button onClick={() => go('shop')}>Back to Shop</Button>} />
+      </div>
+    );
+  }
+
+  const imgs = galleryOf(p);
+  const wished = wishlist.includes(p.id);
+  const off = p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
+  const related = PRODUCTS.filter(x => x.id !== p.id && (x.cat === p.cat || x.type === p.type)).slice(0, 4);
+
+  const handleAdd = (buyNow = false) => {
+    if (!size) { setErr(true); return; }
+    addToCart(p, size, qty);
+    if (buyNow) setTimeout(() => go('checkout'), 250);
+  };
+
+  const onWish = () => {
+    setBeat(true);
+    setTimeout(() => setBeat(false), 450);
+    toggleWishlist(p);
+  };
+
+  return (
+    <div className="page-in">
+      <div className="mx-auto max-w-[1400px] px-5 md:px-8 py-8 md:py-12">
+        <nav className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-neutral-400 mb-7">
+          <button onClick={() => go('')} className="hover:text-black transition-colors">Home</button>
+          <span>/</span>
+          <button onClick={() => go('shop')} className="hover:text-black transition-colors">Shop</button>
+          <span>/</span>
+          <span className="text-black">{p.name}</span>
+        </nav>
+
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-16">
+          <div className="lg:sticky lg:top-24 self-start">
+            <div className="relative aspect-[4/5] bg-[#f2f2f2] overflow-hidden group">
+              <Img key={imgs[active]} src={imgs[active]} alt={p.name}
+                editKey={active === 0 ? `product.${p.id}.img` : undefined}
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] group-hover:scale-[1.06]" />
+              {p.badge && (
+                <span className={`absolute left-4 top-4 z-10 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.18em] ${BADGE_STYLE[p.badge] || 'bg-black text-white'}`}>
+                  {p.badge}
+                </span>
+              )}
+            </div>
+            <div className="mt-3 flex gap-3">
+              {imgs.map((src, i) => (
+                <button key={i} onClick={() => setActive(i)}
+                  className={`relative h-20 w-16 bg-neutral-100 overflow-hidden ring-1 transition-all ${active === i ? 'ring-black' : 'ring-neutral-200 hover:ring-neutral-400'}`}>
+                  <Img src={src} alt="" className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.3em] text-neutral-400">{p.type} · {p.cat === 'unisex' ? 'Unisex' : p.cat === 'men' ? 'Men' : 'Women'}</p>
+            <h1 data-edit-key={`product.${p.id}.name`} className="mt-2 text-3xl md:text-4xl font-black tracking-[-0.035em] leading-tight">{p.name}</h1>
+            <div className="mt-3 flex items-center gap-2.5">
+              <Stars rating={p.rating} size="w-4 h-4" />
+              <span className="text-[11.5px] text-neutral-500">{p.rating} · {p.reviews} reviews</span>
+            </div>
+
+            <div className="mt-5 flex items-baseline gap-3">
+              <span data-edit-key={`product.${p.id}.price`} className="text-2xl font-bold">{fmt(p.price)}</span>
+              {off > 0 && (
+                <>
+                  <span data-edit-key={`product.${p.id}.mrp`} className="text-base text-neutral-400 line-through">{fmt(p.mrp)}</span>
+                  <span className="px-2 py-1 bg-black text-white text-[10px] font-bold tracking-wider">−{off}%</span>
+                </>
+              )}
+            </div>
+            <p className="mt-1.5 text-[11px] text-neutral-400">Inclusive of all taxes</p>
+
+            <p data-edit-key={`product.${p.id}.desc`} className="mt-6 text-[13.5px] leading-relaxed text-neutral-600">{p.desc}</p>
+
+            <div className="mt-8">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em]">Select Size (UK)</p>
+                <button className="text-[10px] uppercase tracking-[0.16em] text-neutral-400 link-underline">Size Guide</button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {p.sizes.map(s => (
+                  <button key={s} onClick={() => { setSize(s); setErr(false); }}
+                    className={`min-w-[52px] h-12 text-[13px] font-semibold border transition-all duration-200 ${
+                      size === s ? 'bg-black text-white border-black' : 'border-neutral-300 hover:border-black'
+                    }`}>
+                    {s}
+                  </button>
+                ))}
+              </div>
+              {err && <p className="mt-2 text-[11px] font-semibold text-red-600">Please select a size to continue.</p>}
+            </div>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="flex items-center border border-neutral-300 h-12">
+                <button onClick={() => setQty(q => Math.max(1, q - 1))} className="px-3.5 h-full hover:bg-neutral-50 transition-colors">
+                  <MinusI className="w-4 h-4" />
+                </button>
+                <span className="w-9 text-center text-[13px] font-semibold">{qty}</span>
+                <button onClick={() => setQty(q => Math.min(10, q + 1))} className="px-3.5 h-full hover:bg-neutral-50 transition-colors">
+                  <PlusI className="w-4 h-4" />
+                </button>
+              </div>
+              <button onClick={() => handleAdd(false)}
+                className="flex-1 min-w-[180px] h-12 bg-black text-white text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-neutral-800 transition-colors">
+                Add to Bag
+              </button>
+              <button onClick={onWish} aria-label="Wishlist"
+                className={`h-12 w-12 border flex items-center justify-center transition-colors ${wished ? 'bg-black text-white border-black' : 'border-neutral-300 hover:border-black'} ${beat ? 'pop' : ''}`}>
+                <HeartI filled={wished} className="w-5 h-5" />
+              </button>
+            </div>
+            <button onClick={() => handleAdd(true)}
+              className="mt-3 w-full h-12 border border-black text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-black hover:text-white transition-colors">
+              Buy Now
+            </button>
+
+            <div className="mt-7 grid sm:grid-cols-2 gap-3">
+              <div className="flex items-start gap-3 border border-neutral-200 p-4">
+                <CheckI className="w-4 h-4 mt-0.5 shrink-0" />
+                <div>
+                  <p className="text-[11.5px] font-semibold">Free Delivery</p>
+                  <p className="text-[11px] text-neutral-500 mt-0.5">On orders above ₹1,999</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 border border-neutral-200 p-4">
+                <CheckI className="w-4 h-4 mt-0.5 shrink-0" />
+                <div>
+                  <p className="text-[11.5px] font-semibold">30-Day Returns</p>
+                  <p className="text-[11px] text-neutral-500 mt-0.5">Easy, no-questions returns</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8">
+              <Accordion items={[
+                { q: 'Product Details', a: `${p.name} features a breathable engineered upper, a cushioned midsole for all-day comfort, and a durable rubber outsole with multi-directional traction. Weight: approx. 280g (UK 8). Colourway: Tonal Black / White.` },
+                { q: 'Shipping & Delivery', a: 'Orders are dispatched within 24 hours on business days. Standard delivery takes 3–5 business days across India. Express delivery (1–2 days) is available at checkout for select pincodes.' },
+                { q: 'Returns & Exchanges', a: 'You can return or exchange unworn items within 30 days of delivery, in original packaging with tags attached. Returns are free for all orders within India.' },
+                { q: 'Size & Fit', a: 'This style runs true to size. If you are between sizes or have a wider foot, we recommend sizing up by half a size. Sizes are listed in UK sizing.' }
+              ]} />
+            </div>
+          </div>
+        </div>
+
+        {related.length > 0 && (
+          <section className="mt-20 md:mt-28">
+            <SectionHeading eyebrow="You may also like" title={<>COMPLETE THE ROTATION</>} />
+            <div className="mt-10">
+              <ProductGrid products={related} cols="grid-cols-2 lg:grid-cols-4" />
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CART PAGE
+   ═══════════════════════════════════════════════════════════ */
+function CartPage() {
+  const { detailed, subtotal, shipping, total, updateQty, removeFromCart, clearCart } = useStore();
+
+  if (!detailed.length) {
+    return (
+      <div className="page-in mx-auto max-w-[1400px] px-5 md:px-8">
+        <EmptyState icon={<BagI className="w-6 h-6" />} title="Your bag is empty"
+          sub="Looks like you haven't added anything yet. Explore the collection and find your pair."
+          action={<Button onClick={() => go('shop')}>Start Shopping</Button>} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="page-in mx-auto max-w-[1400px] px-5 md:px-8 py-10 md:py-14">
+      <div className="mb-9">
+        <p className="text-[10px] uppercase tracking-[0.32em] text-neutral-400 mb-3">Shopping Bag</p>
+        <h1 className="text-3xl md:text-5xl font-black tracking-[-0.04em] leading-none">YOUR BAG</h1>
+      </div>
+
+      <div className="grid lg:grid-cols-[1fr_380px] gap-10">
+        <div>
+          <div className="hidden sm:grid grid-cols-[1fr_120px_120px_40px] gap-4 pb-3 border-b border-neutral-200 text-[9.5px] font-bold uppercase tracking-[0.22em] text-neutral-400">
+            <span>Product</span><span className="text-center">Quantity</span><span className="text-right">Total</span><span />
+          </div>
+
+          <ul className="divide-y divide-neutral-100">
+            {detailed.map(item => (
+              <li key={item.key} className="py-6 grid grid-cols-1 sm:grid-cols-[1fr_120px_120px_40px] gap-4 items-center">
+                <div className="flex gap-4">
+                  <button onClick={() => go(`product/${item.product.id}`)}
+                    className="relative h-28 w-24 bg-neutral-100 shrink-0 overflow-hidden group">
+                    <Img src={item.product.imgs[0]} alt={item.product.name}
+                      editKey={`product.${item.product.id}.img`}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  </button>
+                  <div className="min-w-0">
+                    <button onClick={() => go(`product/${item.product.id}`)} className="text-left">
+                      <p className="text-[14px] font-semibold leading-snug hover:underline">{item.product.name}</p>
+                    </button>
+                    <p className="text-[10px] uppercase tracking-[0.16em] text-neutral-400 mt-1.5">UK {item.size} · {item.product.type}</p>
+                    <p className="text-[13px] font-bold mt-2">{fmt(item.product.price)}</p>
+                    <p className="text-[10.5px] text-neutral-400 mt-0.5 sm:hidden">Qty: {item.qty}</p>
+                  </div>
+                </div>
+
+                <div className="flex sm:justify-center">
+                  <div className="flex items-center border border-neutral-200">
+                    <button onClick={() => updateQty(item.key, item.qty - 1)} className="p-2 hover:bg-neutral-50 transition-colors">
+                      <MinusI className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="w-9 text-center text-[12px] font-semibold">{item.qty}</span>
+                    <button onClick={() => updateQty(item.key, item.qty + 1)} className="p-2 hover:bg-neutral-50 transition-colors">
+                      <PlusI className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="sm:text-right text-[14px] font-bold">{fmt(item.product.price * item.qty)}</div>
+
+                <button onClick={() => removeFromCart(item.key)}
+                  className="justify-self-start sm:justify-self-end text-neutral-300 hover:text-black transition-colors" aria-label="Remove">
+                  <TrashI className="w-4 h-4" />
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex items-center justify-between mt-6 pt-6 border-t border-neutral-200">
+            <button onClick={() => go('shop')}
+              className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] link-underline">
+              <ChevI className="w-4 h-4 rotate-180" /> Continue Shopping
+            </button>
+            <button onClick={clearCart} className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-400 hover:text-black transition-colors">
+              Clear Bag
+            </button>
+          </div>
+        </div>
+
+        <aside className="lg:sticky lg:top-24 self-start">
+          <div className="border border-neutral-200 p-6">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.24em] mb-5">Order Summary</h2>
+            <div className="space-y-3 text-[13px]">
+              <div className="flex justify-between text-neutral-500"><span>Subtotal</span><span className="text-black font-semibold">{fmt(subtotal)}</span></div>
+              <div className="flex justify-between text-neutral-500">
+                <span>Shipping</span>
+                <span className="text-black font-semibold">{shipping === 0 ? 'Free' : fmt(shipping)}</span>
+              </div>
+              {shipping > 0 && (
+                <p className="text-[11px] text-emerald-700 bg-emerald-50 px-3 py-2">
+                  Add {fmt(1999 - subtotal)} more to unlock free shipping.
+                </p>
+              )}
+              <div className="flex justify-between pt-4 border-t border-neutral-200 text-[15px] font-bold">
+                <span>Total</span><span>{fmt(total)}</span>
+              </div>
+            </div>
+            <button onClick={() => go('checkout')}
+              className="mt-6 w-full bg-black text-white py-4 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-neutral-800 transition-colors">
+              Proceed to Checkout
+            </button>
+            <p className="mt-4 text-[10.5px] text-neutral-400 text-center">Secure checkout · 30-day returns</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   WISHLIST PAGE
+   ═══════════════════════════════════════════════════════════ */
+function WishlistPage() {
+  const { wishlist } = useStore();
+  const items = PRODUCTS.filter(p => wishlist.includes(p.id));
+
+  if (!items.length) {
+    return (
+      <div className="page-in mx-auto max-w-[1400px] px-5 md:px-8">
+        <EmptyState icon={<HeartI className="w-6 h-6" />} title="Your wishlist is empty"
+          sub="Tap the heart on any product to save it here for later."
+          action={<Button onClick={() => go('shop')}>Explore Products</Button>} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="page-in mx-auto max-w-[1400px] px-5 md:px-8 py-10 md:py-14">
+      <div className="mb-9">
+        <p className="text-[10px] uppercase tracking-[0.32em] text-neutral-400 mb-3">Saved Items</p>
+        <h1 className="text-3xl md:text-5xl font-black tracking-[-0.04em] leading-none">WISHLIST</h1>
+        <p className="mt-3 text-[13px] text-neutral-500">{items.length} item{items.length !== 1 && 's'} saved</p>
+      </div>
+      <ProductGrid products={items} />
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CHECKOUT PAGE
+   ═══════════════════════════════════════════════════════════ */
+function Field({ label, error, ...rest }) {
+  return (
+    <div>
+      <label className="block text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500 mb-2">{label}</label>
+      <input {...rest}
+        className={`w-full border px-4 py-3.5 text-[13px] outline-none transition-colors bg-white ${error ? 'border-red-500' : 'border-neutral-300 focus:border-black'}`} />
+      {error && <p className="mt-1.5 text-[11px] font-medium text-red-600">{error}</p>}
+    </div>
+  );
+}
+
+function CheckoutPage() {
+  const { detailed, subtotal, shipping, total, clearCart, notify } = useStore();
+  const [payment, setPayment] = useState('card');
+  const [done, setDone] = useState(false);
+  const [orderNo, setOrderNo] = useState('');
+  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', address: '', city: '', state: '', pincode: '' });
+  const [errors, setErrors] = useState({});
+
+  if (done) {
+    return (
+      <div className="page-in mx-auto max-w-[1400px] px-5 md:px-8 py-20 md:py-28">
+        <div className="max-w-lg mx-auto text-center">
+          <div className="mx-auto h-16 w-16 rounded-full bg-black text-white flex items-center justify-center mb-7">
+            <CheckI className="w-7 h-7" sw={2.5} />
+          </div>
+          <p className="text-[10px] uppercase tracking-[0.32em] text-neutral-400 mb-3">Order Confirmed</p>
+          <h1 className="text-3xl md:text-4xl font-black tracking-[-0.04em]">THANK YOU.</h1>
+          <p className="mt-4 text-[13.5px] text-neutral-600 leading-relaxed">
+            Your order <strong>#{orderNo}</strong> has been placed successfully.
+            A confirmation has been sent to your email. Your pair will be dispatched within 24 hours.
+          </p>
+          <div className="mt-9 flex flex-col sm:flex-row gap-3 justify-center">
+            <Button onClick={() => go('shop')}>Continue Shopping</Button>
+            <Button variant="outline" onClick={() => go('')}>Back to Home</Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!detailed.length) {
+    return (
+      <div className="page-in mx-auto max-w-[1400px] px-5 md:px-8">
+        <EmptyState icon={<BagI className="w-6 h-6" />} title="Nothing to check out"
+          sub="Your bag is empty. Add a pair before proceeding to checkout."
+          action={<Button onClick={() => go('shop')}>Shop Now</Button>} />
+      </div>
+    );
+  }
+
+  const set = (k) => (e) => {
+    setForm(f => ({ ...f, [k]: e.target.value }));
+    setErrors(er => ({ ...er, [k]: '' }));
+  };
+
+  const validate = () => {
+    const er = {};
+    if (!form.firstName.trim()) er.firstName = 'Required';
+    if (!form.lastName.trim()) er.lastName = 'Required';
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(form.email.trim())) er.email = 'Enter a valid email';
+    if (!/^[6-9]\d{9}$/.test(form.phone.trim())) er.phone = 'Enter a valid 10-digit number';
+    if (!form.address.trim()) er.address = 'Required';
+    if (!form.city.trim()) er.city = 'Required';
+    if (!form.state.trim()) er.state = 'Required';
+    if (!/^\d{6}$/.test(form.pincode.trim())) er.pincode = 'Enter a valid 6-digit pincode';
+    setErrors(er);
+    return Object.keys(er).length === 0;
+  };
+
+  const placeOrder = (e) => {
+    e.preventDefault();
+    if (!validate()) { notify('Please complete all required fields', 'info'); return; }
+    const no = 'SU' + Math.floor(100000 + Math.random() * 900000);
+    setOrderNo(no);
+    setDone(true);
+    clearCart();
+    window.scrollTo(0, 0);
+  };
+
+  return (
+    <div className="page-in mx-auto max-w-[1400px] px-5 md:px-8 py-10 md:py-14">
+      <div className="mb-9">
+        <p className="text-[10px] uppercase tracking-[0.32em] text-neutral-400 mb-3">Secure Checkout</p>
+        <h1 className="text-3xl md:text-5xl font-black tracking-[-0.04em] leading-none">CHECKOUT</h1>
+      </div>
+
+      <form onSubmit={placeOrder} className="grid lg:grid-cols-[1fr_400px] gap-10">
+        <div className="space-y-9">
+          <section>
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.24em] mb-5 pb-3 border-b border-neutral-200">1. Contact Details</h2>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <Field label="First Name" placeholder="Aarav" value={form.firstName} onChange={set('firstName')} error={errors.firstName} />
+              <Field label="Last Name" placeholder="Mehta" value={form.lastName} onChange={set('lastName')} error={errors.lastName} />
+              <Field label="Email" type="email" placeholder="you@example.com" value={form.email} onChange={set('email')} error={errors.email} />
+              <Field label="Phone" placeholder="98765 43210" value={form.phone} onChange={set('phone')} error={errors.phone} />
+            </div>
+          </section>
+
+          <section>
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.24em] mb-5 pb-3 border-b border-neutral-200">2. Shipping Address</h2>
+            <div className="grid gap-4">
+              <Field label="Address" placeholder="Flat / House no, Street, Area" value={form.address} onChange={set('address')} error={errors.address} />
+              <div className="grid sm:grid-cols-3 gap-4">
+                <Field label="City" placeholder="Mumbai" value={form.city} onChange={set('city')} error={errors.city} />
+                <Field label="State" placeholder="Maharashtra" value={form.state} onChange={set('state')} error={errors.state} />
+                <Field label="Pincode" placeholder="400001" value={form.pincode} onChange={set('pincode')} error={errors.pincode} />
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.24em] mb-5 pb-3 border-b border-neutral-200">3. Payment Method</h2>
+            <div className="space-y-3">
+              {[
+                { id: 'card', label: 'Credit / Debit Card', sub: 'Visa, Mastercard, RuPay, Amex' },
+                { id: 'upi', label: 'UPI', sub: 'Google Pay, PhonePe, Paytm & more' },
+                { id: 'cod', label: 'Cash on Delivery', sub: 'Pay when your order arrives' }
+              ].map(opt => (
+                <label key={opt.id}
+                  className={`flex items-start gap-3.5 border p-4 cursor-pointer transition-all ${payment === opt.id ? 'border-black bg-neutral-50' : 'border-neutral-300 hover:border-neutral-400'}`}>
+                  <span className={`mt-0.5 h-4 w-4 rounded-full border flex items-center justify-center shrink-0 ${payment === opt.id ? 'border-black' : 'border-neutral-400'}`}>
+                    {payment === opt.id && <span className="h-2 w-2 rounded-full bg-black" />}
+                  </span>
+                  <input type="radio" name="payment" className="sr-only" checked={payment === opt.id} onChange={() => setPayment(opt.id)} />
+                  <span className="flex-1">
+                    <span className="block text-[13px] font-semibold">{opt.label}</span>
+                    <span className="block text-[11.5px] text-neutral-500 mt-0.5">{opt.sub}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+
+            {payment === 'card' && (
+              <div className="mt-4 grid gap-4 p-4 bg-neutral-50 border border-neutral-200">
+                <Field label="Card Number" placeholder="0000 0000 0000 0000" />
+                <div className="grid grid-cols-2 gap-4">
+                  <Field label="Expiry" placeholder="MM / YY" />
+                  <Field label="CVV" placeholder="•••" />
+                </div>
+                <p className="text-[10.5px] text-neutral-400">Demo checkout — no card details are processed or stored.</p>
+              </div>
+            )}
+          </section>
+        </div>
+
+        <aside className="lg:sticky lg:top-24 self-start">
+          <div className="border border-neutral-200 p-6">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.24em] mb-5">Order Summary</h2>
+            <ul className="space-y-4 max-h-72 overflow-y-auto no-scrollbar pr-1">
+              {detailed.map(item => (
+                <li key={item.key} className="flex gap-3">
+                  <div className="relative h-16 w-14 bg-neutral-100 shrink-0 overflow-hidden">
+                    <Img src={item.product.imgs[0]} alt={item.product.name} editKey={`product.${item.product.id}.img`}
+                      className="h-full w-full object-cover" />
+                    <span className="absolute -right-1 -top-1 h-5 w-5 rounded-full bg-black text-white text-[9px] font-bold flex items-center justify-center">
+                      {item.qty}
+                    </span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[12px] font-semibold truncate">{item.product.name}</p>
+                    <p className="text-[10px] uppercase tracking-[0.14em] text-neutral-400 mt-0.5">UK {item.size}</p>
+                  </div>
+                  <span className="text-[12px] font-bold shrink-0">{fmt(item.product.price * item.qty)}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-5 pt-5 border-t border-neutral-200 space-y-3 text-[13px]">
+              <div className="flex justify-between text-neutral-500"><span>Subtotal</span><span className="text-black font-semibold">{fmt(subtotal)}</span></div>
+              <div className="flex justify-between text-neutral-500"><span>Shipping</span><span className="text-black font-semibold">{shipping === 0 ? 'Free' : fmt(shipping)}</span></div>
+              <div className="flex justify-between pt-3 border-t border-neutral-200 text-[16px] font-bold"><span>Total</span><span>{fmt(total)}</span></div>
+            </div>
+
+            <button type="submit"
+              className="mt-6 w-full bg-black text-white py-4 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-neutral-800 transition-colors">
+              Place Order · {fmt(total)}
+            </button>
+            <p className="mt-4 text-[10.5px] text-neutral-400 text-center">
+              By placing your order you agree to our Terms & Privacy Policy.
+            </p>
+          </div>
+        </aside>
+      </form>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ABOUT PAGE
+   ═══════════════════════════════════════════════════════════ */
+function AboutPage() {
+  return (
+    <div className="page-in">
+      <section className="relative h-[46vh] min-h-[340px] bg-black overflow-hidden">
+        <Img src={U('photo-1556906781-9a412961c28c', 1600)} alt="STEPUP" editKey="about.hero.img"
+          className="h-full w-full object-cover opacity-55 grayscale" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black to-black/20" />
+        <div className="absolute inset-0 flex items-end">
+          <div className="mx-auto max-w-[1400px] w-full px-5 md:px-8 pb-12">
+            <p data-edit-key="about.hero.eyebrow" className="up text-[10px] uppercase tracking-[0.34em] text-white/50 mb-4">About STEPUP</p>
+            <h1 data-edit-key="about.hero.title" data-multiline="true"
+                className="up text-white text-4xl md:text-6xl font-black tracking-[-0.045em] leading-[0.92]" style={{ animationDelay: '.1s' }}>
+              BUILT FOR<br />EVERY STEP.
+            </h1>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1400px] px-5 md:px-8 py-16 md:py-24">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20">
+          <Reveal>
+            <p data-edit-key="about.mission.eyebrow" className="text-[11px] font-semibold uppercase tracking-[0.32em] text-neutral-400 mb-5">Our Mission</p>
+            <h2 data-edit-key="about.mission.title" className="text-2xl md:text-4xl font-black tracking-[-0.035em] leading-tight">
+              Footwear that works as hard as you do.
+            </h2>
+            <div className="mt-6 space-y-4 text-[14px] leading-relaxed text-neutral-600">
+              <p data-edit-key="about.mission.p1">
+                STEPUP was founded in 2013 with a single question: why should great design and real
+                performance live in separate shoes? We set out to build footwear that could move
+                with you through an entire day — the run, the commute, the meeting, the night out.
+              </p>
+              <p data-edit-key="about.mission.p2">
+                Every pair starts in our studio with a material study. Uppers are tested for breathability
+                and durability, midsoles are tuned for energy return, and every silhouette is refined
+                across dozens of iterations before it earns the STEPUP name.
+              </p>
+              <p data-edit-key="about.mission.p3">
+                We work with a small number of manufacturing partners, all audited for fair labour
+                and environmental standards. Nothing is rushed. Nothing is wasted.
+              </p>
+            </div>
+          </Reveal>
+
+          <Reveal delay={120}>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="relative aspect-[3/4] overflow-hidden bg-neutral-100">
+                <Img src={U('photo-1441986300917-64674bd600d8', 800)} alt="Studio" editKey="about.img1"
+                  className="h-full w-full object-cover grayscale hover:grayscale-0 transition-all duration-1000 hover:scale-105" />
+              </div>
+              <div className="relative aspect-[3/4] overflow-hidden bg-neutral-100 mt-8">
+                <Img src={U('photo-1542291026-7eec264c27ff', 800)} alt="Craft" editKey="about.img2"
+                  className="h-full w-full object-cover grayscale hover:grayscale-0 transition-all duration-1000 hover:scale-105" />
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="bg-[#fafafa] py-16 md:py-24">
+        <div className="mx-auto max-w-[1400px] px-5 md:px-8">
+          <SectionHeading eyebrow="What we stand for" title={<>OUR VALUES</>} eyebrowKey="values.eyebrow" titleKey="values.title" />
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
+            {[
+              { t: 'Considered Design', d: 'Every line has a reason. We remove until only what matters remains — in the product and in the process.' },
+              { t: 'Engineered Comfort', d: 'Cushioning, support and weight are tuned for real life, tested across thousands of kilometres.' },
+              { t: 'Built to Last', d: 'Premium materials, reinforced construction and a 30-day return window. We build for years, not seasons.' }
+            ].map((v, i) => (
+              <Reveal key={v.t} delay={i * 110}>
+                <div className="h-full bg-white border border-neutral-200 p-7 md:p-9 hover:border-black transition-colors duration-500">
+                  <span className="text-[11px] font-black text-neutral-300">0{i + 1}</span>
+                  <h3 data-edit-key={`values.${i}.title`} className="mt-4 text-lg font-bold tracking-tight">{v.t}</h3>
+                  <p data-edit-key={`values.${i}.desc`} className="mt-2.5 text-[13px] leading-relaxed text-neutral-600">{v.d}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <div className="mt-14 grid grid-cols-2 md:grid-cols-4 gap-6 border-t border-neutral-200 pt-10">
+            {[['12+', 'Years of craft'], ['4,800+', 'Verified reviews'], ['50K+', 'Pairs delivered'], ['4.8/5', 'Average rating']].map(([n, l], i) => (
+              <Reveal key={l}>
+                <p data-edit-key={`stat.${i}.num`} className="text-3xl md:text-4xl font-black tracking-tight">{n}</p>
+                <p data-edit-key={`stat.${i}.label`} className="text-[10.5px] uppercase tracking-[0.2em] text-neutral-400 mt-1.5">{l}</p>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1400px] px-5 md:px-8 py-16 md:py-24 text-center">
+        <Reveal>
+          <h2 className="text-2xl md:text-4xl font-black tracking-[-0.035em]">Ready to step up?</h2>
+          <p className="mt-3 text-sm text-neutral-500">Explore the full collection — free shipping over ₹1,999.</p>
+          <div className="mt-8 flex justify-center gap-3 flex-wrap">
+            <Button onClick={() => go('shop')}>Shop All</Button>
+            <Button variant="outline" onClick={() => go('contact')}>Contact Us</Button>
+          </div>
+        </Reveal>
+      </section>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CONTACT PAGE
+   ═══════════════════════════════════════════════════════════ */
+function ContactPage() {
+  const { notify } = useStore();
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [errors, setErrors] = useState({});
+  const [sent, setSent] = useState(false);
+
+  const set = k => e => {
+    setForm(f => ({ ...f, [k]: e.target.value }));
+    setErrors(er => ({ ...er, [k]: '' }));
+  };
+
+  const submit = (e) => {
+    e.preventDefault();
+    const er = {};
+    if (!form.name.trim()) er.name = 'Please enter your name';
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(form.email.trim())) er.email = 'Please enter a valid email';
+    if (!form.message.trim() || form.message.trim().length < 10) er.message = 'Message must be at least 10 characters';
+    setErrors(er);
+    if (Object.keys(er).length) return;
+    setSent(true);
+    notify('Message sent — we\'ll reply within 24 hours.');
+    setForm({ name: '', email: '', subject: '', message: '' });
+  };
+
+  return (
+    <div className="page-in mx-auto max-w-[1400px] px-5 md:px-8 py-10 md:py-16">
+      <div className="mb-10 md:mb-14">
+        <p data-edit-key="contact.eyebrow" className="text-[10px] uppercase tracking-[0.32em] text-neutral-400 mb-3">Get in touch</p>
+        <h1 data-edit-key="contact.title" className="text-3xl md:text-5xl font-black tracking-[-0.04em] leading-none">CONTACT US</h1>
+        <p data-edit-key="contact.sub" className="mt-4 text-[13.5px] text-neutral-500 max-w-md">
+          Questions about sizing, orders or returns? Our team replies within 24 hours, Monday to Saturday.
+        </p>
+      </div>
+
+      <div className="grid lg:grid-cols-[1fr_360px] gap-10">
+        <Reveal>
+          {sent ? (
+            <div className="border border-neutral-200 p-10 text-center">
+              <div className="mx-auto h-14 w-14 rounded-full bg-black text-white flex items-center justify-center mb-6">
+                <CheckI className="w-6 h-6" sw={2.5} />
+              </div>
+              <h2 className="text-xl font-bold tracking-tight">Message received</h2>
+              <p className="mt-2 text-[13px] text-neutral-500">Thanks for reaching out. We'll be in touch within 24 hours.</p>
+              <button onClick={() => setSent(false)}
+                className="mt-7 text-[11px] font-semibold uppercase tracking-[0.18em] link-underline">
+                Send another message
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={submit} className="border border-neutral-200 p-6 md:p-8 space-y-4">
+              <div className="grid sm:grid-cols-2 gap-4">
+                <Field label="Your Name" placeholder="Aarav Mehta" value={form.name} onChange={set('name')} error={errors.name} />
+                <Field label="Email" type="email" placeholder="you@example.com" value={form.email} onChange={set('email')} error={errors.email} />
+              </div>
+              <Field label="Subject" placeholder="Order enquiry" value={form.subject} onChange={set('subject')} />
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500 mb-2">Message</label>
+                <textarea rows="6" value={form.message} onChange={set('message')}
+                  placeholder="How can we help?"
+                  className={`w-full border px-4 py-3.5 text-[13px] outline-none transition-colors resize-none ${errors.message ? 'border-red-500' : 'border-neutral-300 focus:border-black'}`} />
+                {errors.message && <p className="mt-1.5 text-[11px] font-medium text-red-600">{errors.message}</p>}
+              </div>
+              <button type="submit"
+                className="w-full sm:w-auto bg-black text-white px-9 py-4 text-[11px] font-bold uppercase tracking-[0.2em] hover:bg-neutral-800 transition-colors">
+                Send Message
+              </button>
+            </form>
+          )}
+        </Reveal>
+
+        <Reveal delay={120}>
+          <div className="space-y-3">
+            {[
+              { t: 'Email', v: 'support@stepup.in', s: 'We reply within 24 hours' },
+              { t: 'Phone', v: '+91 98765 43210', s: 'Mon–Sat, 10am – 7pm IST' },
+              { t: 'Studio', v: 'Unit 12, Design District', s: 'Mumbai, Maharashtra 400013' }
+            ].map(c => (
+              <div key={c.t} className="border border-neutral-200 p-5">
+                <p className="text-[9.5px] font-bold uppercase tracking-[0.24em] text-neutral-400 mb-2">{c.t}</p>
+                <p className="text-[14px] font-semibold">{c.v}</p>
+                <p className="text-[11.5px] text-neutral-500 mt-1">{c.s}</p>
+              </div>
+            ))}
+            <div className="border border-neutral-200 p-5">
+              <p className="text-[9.5px] font-bold uppercase tracking-[0.24em] text-neutral-400 mb-3">Follow Us</p>
+              <div className="flex gap-2">
+                {[InstaI, FbI, PinI].map((I, i) => (
+                  <button key={i} className="h-10 w-10 border border-neutral-300 flex items-center justify-center hover:bg-black hover:text-white hover:border-black transition-colors">
+                    <I className="w-4 h-4" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FAQ PAGE
+   ═══════════════════════════════════════════════════════════ */
+const FAQS = [
+  { q: 'How do I choose the right size?', a: 'Our shoes run true to size in UK sizing. If you are between sizes or have a wider foot, we recommend sizing up by half a size. Each product page includes a size guide link with full measurements.' },
+  { q: 'What is your shipping policy?', a: 'Orders are dispatched within 24 hours on business days. Standard delivery takes 3–5 business days across India and is free on all orders above ₹1,999. Orders below that are charged a flat ₹149 shipping fee. Express delivery is available at checkout.' },
+  { q: 'Can I return or exchange my order?', a: 'Yes. You can return or exchange unworn items within 30 days of delivery, in original packaging with tags attached. Returns within India are free — simply raise a request from your account or contact our support team.' },
+  { q: 'How long do refunds take?', a: 'Once your return is received and inspected, refunds are processed within 3–5 business days to the original payment method. Cash on Delivery orders are refunded via bank transfer.' },
+  { q: 'Do you ship internationally?', a: 'Currently we ship across India only. International shipping is planned for late 2025 — subscribe to our newsletter to be the first to know.' },
+  { q: 'How should I care for my STEPUP shoes?', a: 'Use a soft brush and mild soap with lukewarm water for mesh and knit uppers. Leather styles should be wiped with a damp cloth and treated with a neutral leather conditioner. Always air-dry at room temperature — never machine wash or tumble dry.' },
+  { q: 'Are the products authentic?', a: 'Every order ships directly from our own warehouse. All STEPUP products are covered by a 6-month manufacturing defect warranty.' }
+];
+
+function FAQPage() {
+  const [open, setOpen] = useState(0);
+  return (
+    <div className="page-in mx-auto max-w-[900px] px-5 md:px-8 py-10 md:py-16">
+      <div className="mb-10">
+        <p data-edit-key="faq.eyebrow" className="text-[10px] uppercase tracking-[0.32em] text-neutral-400 mb-3">Support</p>
+        <h1 data-edit-key="faq.title" className="text-3xl md:text-5xl font-black tracking-[-0.04em] leading-none">FAQS</h1>
+        <p data-edit-key="faq.sub" className="mt-4 text-[13.5px] text-neutral-500">
+          Everything you need to know about orders, shipping and returns.
+        </p>
+      </div>
+
+      <div className="divide-y divide-neutral-200 border-y border-neutral-200">
+        {FAQS.map((f, i) => (
+          <div key={i}>
+            <button onClick={() => setOpen(open === i ? -1 : i)}
+              className="w-full flex items-center justify-between gap-6 py-5 text-left group">
+              <span className="text-[14px] font-semibold tracking-tight group-hover:text-neutral-600 transition-colors">{f.q}</span>
+              <PlusI className={`w-4 h-4 shrink-0 transition-transform duration-300 ${open === i ? 'rotate-45' : ''}`} />
+            </button>
+            <div className={`overflow-hidden transition-all duration-400 ease-[cubic-bezier(.22,1,.36,1)] ${open === i ? 'max-h-72 opacity-100 pb-6' : 'max-h-0 opacity-0'}`}>
+              <p className="text-[13.5px] leading-relaxed text-neutral-600 pr-10">{f.a}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-12 border border-neutral-200 p-8 text-center">
+        <h2 className="text-lg font-bold tracking-tight">Still need help?</h2>
+        <p className="mt-2 text-[13px] text-neutral-500">Our support team is available Monday to Saturday, 10am–7pm IST.</p>
+        <div className="mt-6">
+          <Button onClick={() => go('contact')}>Contact Support</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════════════════════ */
+function Footer() {
+  const cols = [
+    { title: 'Shop', links: [['Men', 'men'], ['Women', 'women'], ['All Products', 'shop'], ['Wishlist', 'wishlist']] },
+    { title: 'Company', links: [['About Us', 'about'], ['Contact Us', 'contact'], ['FAQs', 'faq'], ['Collections', 'shop']] },
+    { title: 'Policies', links: [['Shipping Policy', 'faq'], ['Return & Refund', 'faq'], ['Privacy Policy', 'faq'], ['Terms & Conditions', 'faq']] }
+  ];
+
+  return (
+    <footer className="bg-black text-white mt-8">
+      <div className="mx-auto max-w-[1400px] px-5 md:px-8 pt-16 pb-8">
+        <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)] pb-14 border-b border-white/10">
+          <div>
+            <span className="text-2xl font-black tracking-[-0.02em]">STEPUP</span>
+            <p data-edit-key="footer.tagline" className="mt-4 text-[12.5px] leading-relaxed text-white/45 max-w-xs">
+              Premium footwear engineered for movement. Designed in Mumbai, built for every step.
+            </p>
+            <div className="mt-6 flex gap-2">
+              {[InstaI, FbI, PinI].map((I, i) => (
+                <a key={i} href="#" onClick={e => e.preventDefault()} aria-label="social"
+                  className="h-9 w-9 border border-white/15 flex items-center justify-center text-white/60 hover:bg-white hover:text-black hover:border-white transition-colors">
+                  <I className="w-4 h-4" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {cols.map(col => (
+            <div key={col.title}>
+              <h4 className="text-[10px] font-bold uppercase tracking-[0.26em] text-white/40 mb-5">{col.title}</h4>
+              <ul className="space-y-3">
+                {col.links.map(([label, path]) => (
+                  <li key={label}>
+                    <button onClick={() => go(path)}
+                      className="text-[12.5px] text-white/65 hover:text-white transition-colors link-underline">
+                      {label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p data-edit-key="footer.copyright" className="text-[11px] text-white/35">
+            © {new Date().getFullYear()} STEPUP Footwear. All rights reserved.
+          </p>
+          <p className="text-[11px] text-white/35">Made in India · Prices in INR (₹)</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CONTENT EDITOR — FLOATING TOOLBAR
+   ═══════════════════════════════════════════════════════════ */
+function EditorBar() {
+  const { editMode, setEditMode, resetAll, exportJSON, importJSON, busy, textOv, mediaMap } = useContent();
+  const fileRef = useRef(null);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'e' || e.key === 'E')) {
+        e.preventDefault();
+        setEditMode(m => !m);
+      }
+      if (e.key === 'Escape' && editMode) setEditMode(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [editMode, setEditMode]);
+
+  const changes = Object.keys(textOv).length + Object.keys(mediaMap).length;
+
+  if (!editMode) {
+    return (
+      <button
+        onClick={() => setEditMode(true)}
+        title="Edit site content (Ctrl + Shift + E)"
+        className="fixed bottom-4 left-4 z-[110] flex items-center gap-2 bg-white/85 backdrop-blur border border-neutral-300 px-3.5 py-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-500 hover:text-black hover:border-black hover:opacity-100 opacity-60 shadow-lg transition-all duration-300">
+        <PencilI className="w-3.5 h-3.5" />
+        Edit Site
+      </button>
+    );
+  }
+
+  return (
+    <div className="fixed bottom-4 left-4 z-[110] w-[292px] bg-black text-white shadow-2xl toast-in">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
+        <div className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse" />
+          <span className="text-[10px] font-bold uppercase tracking-[0.22em]">Edit Mode</span>
+        </div>
+        <button onClick={() => setEditMode(false)}
+          className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/60 hover:text-white transition-colors">
+          Done ✕
+        </button>
+      </div>
+
+      <div className="px-4 py-3 space-y-2 text-[10.5px] leading-relaxed text-white/55">
+        <p><strong className="text-white">Text</strong> — click any outlined text and type.</p>
+        <p><strong className="text-white">Images / Video</strong> — drag a file onto any photo, or click it.</p>
+      </div>
+
+      <div className="px-4 pb-3 flex flex-wrap gap-1.5">
+        <button onClick={exportJSON} disabled={busy}
+          className="flex-1 min-w-[78px] border border-white/25 py-2 text-[9.5px] font-bold uppercase tracking-[0.14em] hover:bg-white hover:text-black transition-colors disabled:opacity-40">
+          Export
+        </button>
+        <button onClick={() => fileRef.current && fileRef.current.click()} disabled={busy}
+          className="flex-1 min-w-[78px] border border-white/25 py-2 text-[9.5px] font-bold uppercase tracking-[0.14em] hover:bg-white hover:text-black transition-colors disabled:opacity-40">
+          Import
+        </button>
+        <button onClick={resetAll} disabled={busy}
+          className="flex-1 min-w-[78px] border border-rose-500/60 text-rose-300 py-2 text-[9.5px] font-bold uppercase tracking-[0.14em] hover:bg-rose-500 hover:text-white transition-colors disabled:opacity-40">
+          Reset
+        </button>
+        <input ref={fileRef} type="file" accept="application/json,.json" className="hidden"
+          onChange={(e) => {
+            const f = e.target.files && e.target.files[0];
+            if (f) importJSON(f);
+            e.target.value = '';
+          }} />
+      </div>
+
+      <div className="px-4 py-2.5 border-t border-white/10 flex items-center justify-between">
+        <span className="text-[9.5px] uppercase tracking-[0.14em] text-white/35">
+          {changes} change{changes === 1 ? '' : 's'} saved locally
+        </span>
+        {busy && <span className="text-[9.5px] uppercase tracking-[0.14em] text-rose-400">Working…</span>}
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   APP / ROUTER
+   ═══════════════════════════════════════════════════════════ */
+const PAGE_TITLES = {
+  home: 'STEPUP — Step Into Your Next Level',
+  shop: 'Shop All — STEPUP',
+  men: "Men's Collection — STEPUP",
+  women: "Women's Collection — STEPUP",
+  cart: 'Your Bag — STEPUP',
+  wishlist: 'Wishlist — STEPUP',
+  checkout: 'Checkout — STEPUP',
+  about: 'About Us — STEPUP',
+  contact: 'Contact Us — STEPUP',
+  faq: 'FAQs — STEPUP'
+};
+
+function Router({ route }) {
+  switch (route.page) {
+    case 'home': return <HomePage />;
+    case 'shop': return <ShopPage key="shop" />;
+    case 'men': return <ShopPage key="men" lockedCat="men" />;
+    case 'women': return <ShopPage key="women" lockedCat="women" />;
+    case 'product': return <ProductPage key={route.id} id={route.id} />;
+    case 'cart': return <CartPage />;
+    case 'wishlist': return <WishlistPage />;
+    case 'checkout': return <CheckoutPage />;
+    case 'about': return <AboutPage />;
+    case 'contact': return <ContactPage />;
+    case 'faq': return <FAQPage />;
+    default:
+      return (
+        <div className="page-in">
+          <EmptyState icon={<SearchI className="w-6 h-6" />} title="Page not found"
+            sub="The page you're looking for doesn't exist."
+            action={<Button onClick={() => go('')}>Back to Home</Button>} />
+        </div>
+      );
+  }
+}
+
+function Shell() {
+  /* Consuming the context ensures the whole tree re-renders after content edits. */
+  useContent();
+  const [route, setRoute] = useState(parseHash());
+
+  useEffect(() => {
+    const onHash = () => { setRoute(parseHash()); window.scrollTo(0, 0); };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[route.page] || (route.page === 'product' ? 'Product — STEPUP' : 'STEPUP');
+  }, [route]);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-white">
+      <AnnouncementBar />
+      <Header route={route} />
+      <main className="flex-1">
+        <Router route={route} />
+      </main>
+      <Footer />
+
+      {/* Overlays */}
+      <SearchOverlay />
+      <CartDrawer />
+      <QuickView />
+      <MobileMenu />
+      <Toasts />
+      <EditorBar />
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <ContentProvider>
+      <StoreProvider>
+        <Shell />
+      </StoreProvider>
+    </ContentProvider>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
